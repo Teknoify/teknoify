@@ -6,24 +6,24 @@
     "series": "TP.DK.USD.A.YTL",
     "frequency": "daily",
     "startDate": "2023-09-04",
-    "endDate": "2026-12-02",
-    "lastUpdatedAt": "2026-12-02T00:50:23.676015Z",
+    "endDate": "2026-12-03",
+    "lastUpdatedAt": "2026-12-03T05:59:44.059215Z",
     "rateField": "usdTry",
     "notes": [
       "Historical USD/TRY rates are fetched from TCMB EVDS using the Python evds package.",
       "Rates are stored as normalized daily values in YYYY-MM-DD format.",
       "Do not manually invent exchange rates. Use the update script or verified source data."
     ],
-    "lastFetchStartedAt": "2026-12-02T00:50:20.623238Z",
-    "lastFetchCompletedAt": "2026-12-02T00:50:23.676015Z",
+    "lastFetchStartedAt": "2026-12-03T05:59:40.958574Z",
+    "lastFetchCompletedAt": "2026-12-03T05:59:44.059215Z",
     "lastFetchStatus": "success",
     "lastFetchRange": {
-      "startDate": "2026-10-30",
-      "endDate": "2026-12-02",
+      "startDate": "2026-11-25",
+      "endDate": "2026-12-03",
       "mode": "incremental"
     },
-    "lastAvailableRateDate": "2026-12-02",
-    "lastAvailableRate": 50.7466
+    "lastAvailableRateDate": "2026-12-03",
+    "lastAvailableRate": 50.7677
   },
   "rates": [
     {
@@ -4919,6 +4919,12 @@
     {
       "date": "2026-12-02",
       "usdTry": 50.7466,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-03",
+      "usdTry": 50.7677,
       "source": "TCMB",
       "series": "TP.DK.USD.A.YTL"
     }
