@@ -10,7 +10,7 @@ import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js';
 import { initClosing } from './closing.js';
-import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=winter1';
+import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=winter2';
 
 const canvas = document.querySelector('[data-field]');
 const field = canvas ? createField(canvas) : { set() {}, blend() {}, pointer() {}, ripple() {} };
@@ -40,12 +40,12 @@ scheduler.add(({ scrollY, changed, H }) => {
 });
 scheduler.start();
 
-/* Seasonal winter layer (homepage hero only). Off: nothing is imported, injected, observed or ticked.
+/* Seasonal winter layer (homepage: snowfall down the page, caps and drifts in the hero). Off: nothing is imported, injected, observed or ticked.
    On: loaded after the hero entrance has begun and the main thread is idle, so it never delays the first
    paint or the entrance. Switch: js/experience/winter/config.js (review: ?winter=on / ?winter=off). */
 const winterHero = document.querySelector('[data-hero]');
 if (winterHero && document.documentElement.classList.contains('home-v2') && isWinterEnabled(WINTER_CONFIG)) {
-    const boot = () => import('./winter/index.js?v=winter1')
+    const boot = () => import('./winter/index.js?v=winter2')
         .then((m) => m.initWinter(winterHero, WINTER_CONFIG))
         .catch((err) => console.warn('winter theme failed to load', err));
     const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(boot, { timeout: 1200 }) : setTimeout(boot, 200));

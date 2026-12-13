@@ -167,7 +167,8 @@ export function offsetIn(el, root) {
 /* the logo lockup's source geometry (images/brand/teknoify-logo.svg): viewBox origin, height, cube top face */
 const LOGO = { vx: 460, vy: 440, vh: 216, L: [468.58, 494.17], T: [547.97, 448.33], R: [627.36, 494.17], halfStroke: 6 };
 
-export function createCaps({ hero, config, reduced }) {
+/** light: mobile/touch mode, where the caps settle but do not grow (no long-running transform transition) */
+export function createCaps({ hero, config, reduced, light = false }) {
     const items = [];
     const nodes = [];
 
@@ -235,7 +236,7 @@ export function createCaps({ hero, config, reduced }) {
         settle() {
             settleTimer = setTimeout(() => {
                 for (const n of nodes) (n.classList.contains('winter-cap') ? n : n.firstChild).classList.add('is-settled');
-                if (config.growth && !reduced) growTimer = setTimeout(() => {
+                if (config.growth && !reduced && !light) growTimer = setTimeout(() => {
                     for (const n of nodes) (n.classList.contains('winter-cap') ? n : n.firstChild).classList.add('is-growing');
                 }, 1200);
             }, 650);
