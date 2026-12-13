@@ -3,13 +3,14 @@
    data-field; the manifesto blends chaos → order with its own progress. */
 import { viewport, scheduler, clamp } from './scroll.js';
 import { createField } from './field.js?v=polish8';
-import { initHero } from './hero.js?v=polish8';
+import { initHero } from './hero.js?v=winter1';
 import { initManifesto } from './manifesto.js';
 import { initJourney } from './journey.js?v=journey-auto';
 import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js';
 import { initClosing } from './closing.js';
+import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=winter1';
 
 const canvas = document.querySelector('[data-field]');
 const field = canvas ? createField(canvas) : { set() {}, blend() {}, pointer() {}, ripple() {} };
@@ -38,3 +39,19 @@ scheduler.add(({ scrollY, changed, H }) => {
     lastOwner = active;
 });
 scheduler.start();
+
+/* Seasonal winter layer (homepage hero only). Off: nothing is imported, injected, observed or ticked.
+   On: loaded after the hero entrance has begun and the main thread is idle, so it never delays the first
+   paint or the entrance. Switch: js/experience/winter/config.js (review: ?winter=on / ?winter=off). */
+const winterHero = document.querySelector('[data-hero]');
+if (winterHero && document.documentElement.classList.contains('home-v2') && isWinterEnabled(WINTER_CONFIG)) {
+    const boot = () => import('./winter/index.js?v=winter1')
+        .then((m) => m.initWinter(winterHero, WINTER_CONFIG))
+        .catch((err) => console.warn('winter theme failed to load', err));
+    const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(boot, { timeout: 1200 }) : setTimeout(boot, 200));
+    if (document.body.classList.contains('is-ready')) idle();
+    else {
+        const mo = new window.MutationObserver(() => { if (document.body.classList.contains('is-ready')) { mo.disconnect(); idle(); } });
+        mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+}

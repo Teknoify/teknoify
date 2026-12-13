@@ -1,0 +1,177 @@
+/* Snowfall: a pooled particle system drawn on two canvases sized to the hero.
+   back canvas  = BACK + MID layers (behind the hero content)
+   front canvas = sparse FRONT layer (above the content, faded over the headline and sub-copy)
+   All state lives in typed arrays allocated once; the per-frame step allocates nothing and reads no layout.
+   Wind is a slow sine mix plus low-frequency noise with soft gusts; each layer responds by depth. */
+import { mulberry32, createNoise1D } from './noise.js';
+
+const TAU = Math.PI * 2;
+const RESP = [0.45, 0.75, 1];          // wind response by depth: back, mid, front
+const REF_AREA = 1920 * 1080;
+
+/** an evenly interleaved layer pattern, so any prefix of the pool keeps the configured proportions */
+function layerPattern(layers, len = 40) {
+    const w = [layers.back, layers.mid, layers.front], sum = w[0] + w[1] + w[2], cnt = [0, 0, 0];
+    const out = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+        let best = 0, bd = -Infinity;
+        for (let l = 0; l < 3; l++) { const d = (w[l] / sum) * (i + 1) - cnt[l]; if (d > bd) { bd = d; best = l; } }
+        out[i] = best; cnt[best]++;
+    }
+    return out;
+}
+
+export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewport, lowPower }) {
+    const C = config, CAP = C.maxParticles;
+    const X = new Float32Array(CAP), Y = new Float32Array(CAP), A = new Float32Array(CAP), V = new Float32Array(CAP);
+    const AMP = new Float32Array(CAP), FRQ = new Float32Array(CAP), PH = new Float32Array(CAP);
+    const ROT = new Float32Array(CAP), RS = new Float32Array(CAP), DS = new Float32Array(CAP);
+    const NVX = new Float32Array(CAP), NVY = new Float32Array(CAP);
+    const L = new Uint8Array(CAP), K = new Uint8Array(CAP);   // layer; sprite kind (0 back, 1 mid, 2 blur, 10+n crystal n)
+    const pattern = layerPattern(C.layers);
+    const bctx = backCanvas.getContext('2d'), fctx = frontCanvas.getContext('2d');
+    const rand = Math.random, windNoise = createNoise1D(mulberry32(7));
+    const [gLo, gHi] = C.gustIntervalSec;
+
+    let W = 0, H = 0, dpr = 1, n = 0;
+    let quality = lowPower ? 0.6 : 1, crystalsOn = !lowPower;
+    let t = 0, nextGust = gLo + rand() * (gHi - gLo), gustT0 = -1, gustDur = 1, gustAmp = 0, gustNow = 0;
+    let costAvg = 0, frames = 0;
+    // text protection for the front layer: up to 4 rects in hero space {x, y, w, h}, shifted by the content parallax
+    const TR = new Float32Array(16); let nRects = 0;
+
+    function desired() {
+        const mobile = viewport.touch || W < 768;
+        const raw = C.baseParticles1080p * ((W * H) / REF_AREA) * C.density * (mobile ? C.mobileMultiplier : 1) * quality;
+        return Math.max(0, Math.min(CAP, Math.round(raw)));
+    }
+
+    function seed(i, fill) {
+        const l = pattern[i % pattern.length], sp = C.speed;
+        L[i] = l;
+        if (l === 0) {
+            const s = 0.5 + rand() * 1.0;
+            A[i] = 0.15 + rand() * 0.25; V[i] = (12 + rand() * 16) * sp; AMP[i] = 1.2 + rand() * 2.8; FRQ[i] = 0.06 + rand() * 0.1;
+            K[i] = 0; DS[i] = s * 2.8;
+        } else if (l === 1) {
+            const s = 1.5 + rand() * 1.5;
+            A[i] = 0.35 + rand() * 0.35; V[i] = (25 + rand() * 30) * sp; AMP[i] = 5 + rand() * 9; FRQ[i] = 0.08 + rand() * 0.16;
+            if (crystalsOn && rand() < 0.3) { K[i] = 10 + ((rand() * sprites.crystals.length) | 0); DS[i] = 7 + rand() * 6; A[i] = 0.45 + rand() * 0.3; }
+            else { K[i] = 1; DS[i] = s * 2.6; }
+        } else {
+            const big = rand() < 0.05;
+            const s = big ? 10 + rand() * 6 : 3 + rand() * 4;
+            A[i] = big ? 0.1 + rand() * 0.12 : 0.2 + rand() * 0.4; V[i] = (45 + rand() * 45) * sp * (big ? 1.15 : 1);
+            AMP[i] = 8 + rand() * 14; FRQ[i] = 0.07 + rand() * 0.13; K[i] = 2; DS[i] = s * 2.8;
+        }
+        PH[i] = rand() * TAU; ROT[i] = rand() * TAU; RS[i] = K[i] >= 10 ? (rand() - 0.5) * 1.4 : 0;
+        NVX[i] = 0; NVY[i] = 0;
+        X[i] = rand() * W;
+        Y[i] = fill ? -DS[i] + rand() * (H + DS[i] * 2) : -DS[i] - rand() * Math.max(40, H * 0.06);
+    }
+
+    function resize(nW, nH) {
+        dpr = Math.min(window.devicePixelRatio || 1, C.dprMax);
+        for (const c of [backCanvas, frontCanvas]) { c.width = Math.max(1, Math.round(nW * dpr)); c.height = Math.max(1, Math.round(nH * dpr)); }
+        // keep the current snow: scale positions to the new box, top up or trim the pool proportionally
+        const sx = W ? nW / W : 1, sy = H ? nH / H : 1;
+        for (let i = 0; i < n; i++) { X[i] *= sx; Y[i] *= sy; }
+        W = nW; H = nH;
+        const before = n;
+        n = desired();
+        for (let i = before; i < n; i++) seed(i, true);
+    }
+
+    function setTextRects(rects) {
+        nRects = Math.min(4, rects.length);
+        for (let r = 0; r < nRects; r++) { const o = r * 4; TR[o] = rects[r].x; TR[o + 1] = rects[r].y; TR[o + 2] = rects[r].w; TR[o + 3] = rects[r].h; }
+    }
+
+    function wind(dt) {
+        t += dt;
+        const base = Math.sin(t * 0.11) * 0.5 + Math.sin(t * 0.047 + 1.7) * 0.3 + (windNoise(t * 0.07) - 0.5) * 0.8 + 0.2;
+        if (dt > 0 && t >= nextGust) {
+            gustT0 = t; gustDur = 3 + rand() * 3;
+            gustAmp = (0.7 + rand() * 0.9) * (base >= 0 ? 1 : -1) * (rand() < 0.8 ? 1 : -1);
+            nextGust = t + gustDur + gLo + rand() * (gHi - gLo);
+        }
+        gustNow = 0;
+        if (gustT0 >= 0) { const p = (t - gustT0) / gustDur; if (p >= 0 && p <= 1) { const s = Math.sin(Math.PI * p); gustNow = gustAmp * s * s; } }
+        return (base * 0.55 + gustNow) * 55 * C.windStrength * C.speed;
+    }
+
+    /**
+     * advance by dt seconds and draw. ptr: { x, y, vx, vy, on } in hero space; shift: content parallax (px).
+     * dt = 0 renders a still frame (reduced motion).
+     */
+    function step(dt, ptr, shift) {
+        const t0 = performance.now();
+        const w = wind(dt), gustAbs = gustNow < 0 ? -gustNow : gustNow;
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0); bctx.clearRect(0, 0, W, H);
+        fctx.setTransform(dpr, 0, 0, dpr, 0, 0); fctx.clearRect(0, 0, W, H);
+        const R = C.mouseRadius, R2 = R * R, pOn = ptr.on && dt > 0;
+        const px = ptr.x, py = ptr.y, pvx = ptr.vx, pvy = ptr.vy;
+        const spd = Math.min(1200, Math.sqrt(pvx * pvx + pvy * pvy));
+        const decay = Math.exp(-dt * 2.2);
+        const sprB = sprites.back, sprM = sprites.mid, sprF = sprites.blur, crys = sprites.crystals;
+        for (let i = 0; i < n; i++) {
+            const l = L[i];
+            if (dt > 0) {
+                if (pOn && l > 0) {
+                    const dx = X[i] - px, dy = Y[i] - py;
+                    if (dx > -R && dx < R && dy > -R && dy < R) {
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < R2 && d2 > 1) {
+                            const d = Math.sqrt(d2); let f = 1 - d / R; f = f * f * (l === 2 ? 1 : 0.7) * dt;
+                            NVX[i] += ((dx / d) * spd * 0.35 + pvx * 0.3) * f;
+                            NVY[i] += ((dy / d) * spd * 0.25 + pvy * 0.2) * f;
+                        }
+                    }
+                }
+                let nvx = NVX[i] * decay, nvy = NVY[i] * decay;
+                if (nvx > 160) nvx = 160; else if (nvx < -160) nvx = -160;
+                if (nvy > 120) nvy = 120; else if (nvy < -120) nvy = -120;
+                NVX[i] = nvx; NVY[i] = nvy;
+                const vx = w * RESP[l] + Math.cos(t * FRQ[i] * TAU + PH[i]) * AMP[i] + nvx;
+                const vy = V[i] * (1 + gustAbs * 0.12 * RESP[l]) + nvy;
+                X[i] += vx * dt; Y[i] += vy * dt; ROT[i] += RS[i] * dt;
+                const m = DS[i] * 0.6 + 4;
+                if (Y[i] > H + m) seed(i, false);
+                else if (X[i] < -m) X[i] += W + 2 * m;
+                else if (X[i] > W + m) X[i] -= W + 2 * m;
+            }
+            let a = A[i];
+            const x = X[i], y = Y[i], ds = DS[i], k = K[i];
+            const ctx = l === 2 ? fctx : bctx;
+            if (l === 2) {
+                for (let r = 0; r < nRects; r++) {
+                    const o = r * 4, ry = TR[o + 1] + shift;
+                    if (x > TR[o] && x < TR[o] + TR[o + 2] && y > ry && y < ry + TR[o + 3]) { a *= 0.3; break; }
+                }
+            }
+            ctx.globalAlpha = a;
+            if (k >= 10) {
+                const c = Math.cos(ROT[i]), s = Math.sin(ROT[i]);
+                ctx.setTransform(dpr * c, dpr * s, -dpr * s, dpr * c, dpr * x, dpr * y);
+                ctx.drawImage(crys[k - 10], -ds / 2, -ds / 2, ds, ds);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            } else {
+                ctx.drawImage(k === 0 ? sprB : k === 1 ? sprM : sprF, x - ds / 2, y - ds / 2, ds, ds);
+            }
+        }
+        bctx.globalAlpha = 1; fctx.globalAlpha = 1;
+        // self-throttle: a lighter snowfall instead of dropped frames (ignore the JIT warm-up)
+        if (dt > 0 && ++frames > 90) {
+            costAvg = costAvg * 0.92 + (performance.now() - t0) * 0.08;
+            if (costAvg > 8 && n > 40) { quality *= 0.85; crystalsOn = false; n = desired(); costAvg = 0; frames = 0; }
+        }
+    }
+
+    return {
+        resize,
+        setTextRects,
+        step,
+        get count() { return n; },
+        get cost() { return costAvg; },
+    };
+}

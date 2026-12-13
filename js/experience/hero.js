@@ -47,10 +47,14 @@ export function initHero(root, field) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready, ready); else ready();
     setTimeout(() => { if (!document.body.classList.contains('is-ready')) ready(); }, 900);   // never wait on fonts for long
 
-    // tilt toward the pointer (fine pointers, motion allowed)
+    // tilt toward the pointer (fine pointers, motion allowed). The values are also published on the window's
+    // parent (.hero-v2__visual) so decorations stacked over the window can share the tilt; the window itself is
+    // driven exactly as before.
     if (viewport.fine && !reduced && win) {
-        root.addEventListener('pointermove', (e) => { win.style.setProperty('--ty', ((e.clientX / viewport.W) - 0.5) * 6 + 'deg'); win.style.setProperty('--tx', -((e.clientY / viewport.H) - 0.5) * 6 + 'deg'); }, { passive: true });
-        root.addEventListener('pointerleave', () => { win.style.setProperty('--tx', '0deg'); win.style.setProperty('--ty', '0deg'); });
+        const tilted = [win, win.parentElement].filter(Boolean);
+        const setTilt = (tx, ty) => tilted.forEach((el) => { el.style.setProperty('--tx', tx); el.style.setProperty('--ty', ty); });
+        root.addEventListener('pointermove', (e) => setTilt(-((e.clientY / viewport.H) - 0.5) * 6 + 'deg', ((e.clientX / viewport.W) - 0.5) * 6 + 'deg'), { passive: true });
+        root.addEventListener('pointerleave', () => setTilt('0deg', '0deg'));
     }
     // parallax + fade while leaving
     scheduler.add(({ scrollY, changed, H }) => {

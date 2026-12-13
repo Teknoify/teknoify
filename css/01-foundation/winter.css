@@ -1,0 +1,107 @@
+/* ================================================================
+   WINTER — seasonal layer for the homepage hero only
+   Linked (disabled) from index.html alone and enabled by
+   js/experience/winter/index.js, which also adds html.winter-on and
+   injects every node styled here. Every selector is scoped under
+   html.winter-on, so without the class this file changes nothing.
+   Behaviour and switches: js/experience/winter/config.js.
+   Layering inside the hero (isolated):
+     atmosphere · back/mid snow · drifts   z 0 (DOM order)
+     hero content (.hero-v2__grid)         z 1  (caps live inside it)
+     foreground snow                       z 2
+   ================================================================ */
+html.winter-on {
+  --winter-snow: #f8faff;
+  --winter-ice: #b9d8ff;
+  --winter-lavender: #c4b5fd;
+  --winter-violet: #8b5cf6;
+  --winter-midnight: #080b16;
+}
+
+html.winter-on .hero-v2 { isolation: isolate; }
+html.winter-on .hero-v2__grid { position: relative; z-index: 1; }
+/* the scroll hint sits over the left drift: a dark halo keeps it legible without moving it */
+html.winter-on .hero-v2__hint { z-index: 1; text-shadow: 0 0 6px rgb(8 11 22 / 0.95), 0 0 16px rgb(8 11 22 / 0.85), 0 1px 2px rgb(8 11 22 / 0.9); }
+html.winter-on .hero-v2__visual { position: relative; }
+html.winter-on .hero-v2 .btn-primary { position: relative; }
+html.winter-on #header .logo a { position: relative; }
+
+/* every decorative node: inert to pointer, selection and assistive tech (aria-hidden is set in JS) */
+html.winter-on :is(.winter-atmosphere, .winter-snow, .winter-landscape, .winter-panel-cap, .winter-cap) {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- atmosphere: cold light at the edges, dark centre kept ---- */
+html.winter-on .winter-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: calc(var(--winter-atmo, 0.3) * 1.9);
+  background:
+    radial-gradient(42% 62% at 0% 28%, rgb(139 92 246 / 0.5), transparent 72%),
+    radial-gradient(40% 58% at 100% 22%, rgb(139 92 246 / 0.46), transparent 72%),
+    radial-gradient(30% 42% at 0% 92%, rgb(185 216 255 / 0.3), transparent 72%),
+    radial-gradient(30% 42% at 100% 94%, rgb(196 181 253 / 0.3), transparent 72%),
+    radial-gradient(60% 26% at 50% 0%, rgb(185 216 255 / 0.1), transparent 72%);
+}
+
+/* ---- snowfall canvases ---- */
+html.winter-on .winter-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html.winter-on .winter-snow--front { z-index: 2; }
+
+/* ---- bottom-corner drifts ---- */
+html.winter-on .winter-landscape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 0;
+  overflow: hidden;
+  contain: strict;
+}
+html.winter-on .winter-landscape svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; }
+html.winter-on .winter-glint { opacity: 0; animation: winter-glint 6s ease-in-out infinite; }
+@keyframes winter-glint {
+  0%, 70%, 100% { opacity: 0; }
+  82% { opacity: 0.9; }
+}
+
+/* ---- snow caps ---- */
+html.winter-on .winter-cap {
+  position: absolute;
+  display: block;
+  max-width: none; /* shell-responsive.css clamps svg in main to 100% */
+  overflow: visible;
+  opacity: 0;
+  transform: scaleY(1);
+  transition: opacity 0.9s var(--ease-out, ease-out), transform 60s linear;
+}
+html.winter-on .winter-cap.is-settled { opacity: 1; }
+html.winter-on .winter-cap.is-growing { transform: scaleY(var(--winter-grow, 1.2)); }
+/* keep the CTA's focus ring legible under the cap */
+html.winter-on .hero-v2 .btn-primary:focus-visible .winter-cap { opacity: 0.35; }
+/* the header is fixed: its cap leaves with the hero */
+html.winter-on .winter-cap--logo.is-away { opacity: 0; }
+
+/* a box mirroring the library window that shares its tilt (--tx/--ty are set on .hero-v2__visual) */
+html.winter-on .winter-panel-cap {
+  position: absolute;
+  transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+  transition: transform 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.winter-on:not(.force-motion) .winter-glint { animation: none; opacity: 0.45; }
+  html.winter-on:not(.force-motion) .winter-cap { transition: none; }
+  html.winter-on:not(.force-motion) .winter-panel-cap { transition: none; }
+}
