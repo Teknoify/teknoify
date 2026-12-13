@@ -22,10 +22,25 @@ export function createLandscape({ hero, before = null }) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('focusable', 'false');
     wrap.appendChild(svg);
+    // glints live outside the SVG: opacity-animated HTML spans run on the compositor and never repaint the
+    // (filtered) drift artwork, which therefore stays a static layer
+    const sparkle = document.createElement('div');
+    sparkle.className = 'winter-glints';
+    wrap.appendChild(sparkle);
     hero.insertBefore(wrap, before);
 
-    function build(W, h) {
+    /* keep = {x0, x1, y} in drift coordinates: a box (the scroll hint) the snow must stay below; the drift dips
+       under it and rises again past its edges with a smooth feather, so the hint reads exactly as without snow */
+    function build(W, h, keep) {
         const mobile = W < 768;
+        const feather = mobile ? 70 : 150;
+        const floorAt = (x) => {
+            if (!keep) return -Infinity;
+            // a box hugging the left gutter leaves no room for a peak beside it: keep the snow low out to the edge
+            const x0 = keep.x0 < feather ? -1 : keep.x0;
+            const d = x < x0 ? x0 - x : x > keep.x1 ? x - keep.x1 : 0;
+            return keep.y - keep.y * smoothstep(0, 1, d / feather);
+        };
         const step = Math.max(4, Math.round(W / 320));
         const defs = [], body = [];
         const crest = [];                         // [x, y, envelope] samples of the front + mid crests, for glints
@@ -40,7 +55,8 @@ export function createLandscape({ hero, before = null }) {
                 const eL = 1 - smoothstep(0, 1, xx / reachL), eR = 1 - smoothstep(0, 1, (W - xx) / reachR);
                 const e = Math.max(eL * peakL, eR * peakR) / h;
                 const bump = 1 + 0.24 * (n1(xx / 150) - 0.5) * 2 + 0.07 * (n2(xx / 46) - 0.5) * 2;
-                const y = e > 0.003 ? h - e * h * bump : h + 3;
+                let y = e > 0.003 ? h - e * h * bump : h + 3;
+                y = Math.max(y, Math.min(h + 3, floorAt(xx)));
                 pts.push([xx, y]);
                 if (li > 0 && e > 0.32) crest.push([xx, y, e]);
             }
@@ -71,23 +87,26 @@ export function createLandscape({ hero, before = null }) {
         for (let g = 0; g < want; g++) {
             const [x, y] = crest[(rand() * crest.length) | 0];
             const dur = 4 + rand() * 4, delay = -rand() * dur;
-            glints.push(`<circle class="winter-glint" cx="${f1(x + (rand() - 0.5) * 6)}" cy="${f1(y + 1 + rand() * 5)}" r="${(0.8 + rand() * 0.6).toFixed(2)}" style="animation-duration:${dur.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s"/>`);
+            const r = 0.8 + rand() * 0.6, gx = x + (rand() - 0.5) * 6, gy = y + 1 + rand() * 5;
+            glints.push(`<span class="winter-glint" style="left:${f1(gx - r)}px;top:${f1(gy - r)}px;width:${(r * 2).toFixed(2)}px;height:${(r * 2).toFixed(2)}px;animation-duration:${dur.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s"></span>`);
         }
         svg.setAttribute('viewBox', `0 0 ${f1(W)} ${f1(h)}`);
         svg.setAttribute('width', f1(W)); svg.setAttribute('height', f1(h));
         svg.setAttribute('preserveAspectRatio', 'none');
-        svg.innerHTML = `<defs>${defs.join('')}</defs>${body.join('')}<g fill="#FFFFFF">${glints.join('')}</g>`;
+        svg.innerHTML = `<defs>${defs.join('')}</defs>${body.join('')}`;
+        sparkle.innerHTML = glints.join('');
     }
 
     let lastKey = '';
     return {
-        layout(W, h) {
-            const key = `${Math.round(W)}x${Math.round(h)}`;
+        layout(W, h, keep = null) {
+            const k = keep && keep.y < h ? { x0: Math.round(keep.x0), x1: Math.round(keep.x1), y: Math.max(0, Math.round(keep.y)) } : null;
+            const key = `${Math.round(W)}x${Math.round(h)}:${k ? `${k.x0},${k.x1},${k.y}` : '-'}`;
             wrap.style.height = `${Math.round(h)}px`;
             if (key === lastKey) return;
             lastKey = key;
-            if (h < 8 || W < 8) { svg.innerHTML = ''; return; }
-            build(Math.round(W), Math.round(h));
+            if (h < 8 || W < 8) { svg.innerHTML = ''; sparkle.innerHTML = ''; return; }
+            build(Math.round(W), Math.round(h), k);
         },
         destroy() { wrap.remove(); },
     };

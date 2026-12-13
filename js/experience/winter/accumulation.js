@@ -30,9 +30,11 @@ function createCapSvg(extraClass) {
     defs.append(fill, hl, sh);
     const shadow = svgNode('path', { fill: `url(#${id}-sh)` });
     const body = svgNode('path', { fill: `url(#${id}-fill)` });
+    // optional ice/lavender underside band (small caps whose bounding-box gradient cannot show one)
+    const under = svgNode('path', { fill: '#BCC8FF', 'fill-opacity': '0.8' });
     const top = svgNode('path', { fill: 'none', stroke: `url(#${id}-hl)`, 'stroke-width': '0.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     const sparkles = svgNode('g', { fill: '#FFFFFF' });
-    svg.append(defs, shadow, body, top, sparkles);
+    svg.append(defs, shadow, body, under, top, sparkles);
     return {
         svg,
         update(shape, left, top0) {
@@ -45,6 +47,7 @@ function createCapSvg(extraClass) {
             svg.style.transformOrigin = `50% ${f2(shape.baseY - y0)}px`;
             shadow.setAttribute('d', shape.shadowD);
             body.setAttribute('d', shape.d);
+            under.setAttribute('d', shape.underD || '');
             top.setAttribute('d', shape.topD);
             sparkles.replaceChildren(...shape.sparkles.map(([x, y, r, a]) => svgNode('circle', { cx: f2(x), cy: f2(y), r: f2(r), opacity: f2(a) })));
         },
@@ -53,13 +56,13 @@ function createCapSvg(extraClass) {
 
 /** a cap for a rounded rectangle's top edge; origin = the element's top-left (border box), y down */
 function roundedTopCap({ w, r, t, o, seed, sparkleCount }) {
-    const rand = mulberry32(seed), n1 = createNoise1D(rand), n2 = createNoise1D(rand);
+    const rand = mulberry32(seed), n1 = createNoise1D(rand), n2 = createNoise1D(rand), n3 = createNoise1D(rand);
     const D = Math.min(r * 0.7, t * 0.75);                             // how far the snow rolls over the corners
     const xs = r - Math.sqrt(Math.max(0, r * r - (r - D) * (r - D)));
     const xe = w - xs, span = xe - xs;
     const edgeY = (x) => {
         if (x < r) return r - Math.sqrt(Math.max(0, r * r - (r - x) * (r - x)));
-        if (x > w - r) { const u = x - (w - r); return r - Math.sqrt(Math.max(0, r * r - (r - u) * (r - u))); }
+        if (x > w - r) { const u = x - (w - r); return r - Math.sqrt(Math.max(0, r * r - u * u)); }   // u: 0 at the corner start, r at the edge
         return 0;
     };
     const steps = Math.max(14, Math.round(span / 2.5)), edgeLen = Math.max(6, w * 0.06);
@@ -68,22 +71,26 @@ function roundedTopCap({ w, r, t, o, seed, sparkleCount }) {
     for (let k = 0; k <= steps; k++) {
         const x = xs + (span * k) / steps;
         const ew = Math.exp(-Math.min(x - xs, xe - x) / edgeLen);
-        let th = t * (0.72 + 0.4 * ew) + t * 0.42 * (n1(x / lumpScale) - 0.5) * 2 + t * 0.05 * (n2(x / 5) - 0.5) * 2;
-        th = Math.max(t * 0.5, th);
+        // broad drifting (deeper in places) x soft mounds x a little powder grain; thinner toward the ends,
+        // where the snow rolls over the corner instead of piling up
+        const drift = 0.8 + 0.4 * n3(x / Math.max(40, w / 3));
+        let th = (t * 0.78 + t * 0.4 * (n1(x / lumpScale) - 0.5) * 2) * drift + t * 0.05 * (n2(x / 5) - 0.5) * 2;
+        th *= 1 - 0.35 * ew;
+        th = Math.max(t * 0.45, th);
         const ey = edgeY(x);
         top.push([x, ey - th]); bot.push([x, ey + 0.8]);
     }
     // rounded, pillowy surface: relax the top line a few times
     for (let pass = 0; pass < 3; pass++) for (let k = 1; k < top.length - 1; k++) top[k][1] = (top[k - 1][1] + top[k][1] * 2 + top[k + 1][1]) / 4;
-    const lumpY = D + t * 0.2, underY = D + t * 0.45 + 0.8;
     const [lx, ly] = top[0], [rx, ry] = top[top.length - 1];
     let d = `M${f2(lx)},${f2(ly)}`;
     for (let k = 1; k < top.length; k++) d += ` L${f2(top[k][0])},${f2(top[k][1])}`;
-    d += ` Q${f2(xe + o * 1.15)},${f2(ry)} ${f2(xe + o)},${f2(lumpY)}`;
-    d += ` Q${f2(xe + o * 0.35)},${f2(underY)} ${f2(xe)},${f2(D + 0.8)}`;
+    // convex rolls over the rounded corners: they bulge slightly past the edge and meet the surface, never curl under
+    d += ` C${f2(xe + o * 0.9)},${f2(ry)} ${f2(xe + o)},${f2(D * 0.55)} ${f2(xe + o * 0.35)},${f2(D + 0.6)}`;
+    d += ` L${f2(xe)},${f2(D + 0.8)}`;
     for (let k = bot.length - 1; k >= 0; k--) d += ` L${f2(bot[k][0])},${f2(bot[k][1])}`;
-    d += ` Q${f2(xs - o * 0.35)},${f2(underY)} ${f2(xs - o)},${f2(lumpY)}`;
-    d += ` Q${f2(xs - o * 1.15)},${f2(ly)} ${f2(lx)},${f2(ly)} Z`;
+    d += ` L${f2(xs - o * 0.35)},${f2(D + 0.6)}`;
+    d += ` C${f2(xs - o)},${f2(D * 0.55)} ${f2(xs - o * 0.9)},${f2(ly)} ${f2(lx)},${f2(ly)} Z`;
     let topD = `M${f2(lx)},${f2(ly)}`;
     for (let k = 1; k < top.length; k++) topD += ` L${f2(top[k][0])},${f2(top[k][1])}`;
     // a soft ambient shadow the snow casts onto the surface just below its edge
@@ -103,7 +110,7 @@ function roundedTopCap({ w, r, t, o, seed, sparkleCount }) {
     }
     let minY = Infinity;
     for (const [, y] of top) if (y < minY) minY = y;
-    return { d, topD, shadowD, sparkles, minX: xs - o * 1.2, maxX: xe + o * 1.2, minY, maxY: Math.max(underY, D + shH + 0.8), baseY: 0 };
+    return { d, topD, shadowD, sparkles, minX: xs - o * 1.2, maxX: xe + o * 1.2, minY, maxY: D + shH + 0.8, baseY: 0 };
 }
 
 /** a cap along the two upper edges of the isometric cube's top face (points in px, y down) */
@@ -117,12 +124,21 @@ function isoCap({ L, T, R, t, seed }) {
         const s = (total * k) / steps;
         const p = s <= lenA ? seg(L, T, s / lenA) : seg(T, R, (s - lenA) / lenB);
         const ew = Math.exp(-Math.min(s, total - s) / (total * 0.12));
-        const th = Math.max(t * 0.55, t * (0.85 + 0.3 * ew) + t * 0.22 * (n1(s / 3.2) - 0.5) * 2);
-        top.push([p[0], p[1] - th]); bot.push([p[0], p[1] + 0.35]);
+        const th = Math.max(t * 0.6, t * (0.82 + 0.28 * ew) + t * 0.3 * (n1(s / 2.6) - 0.5) * 2);
+        top.push([p[0], p[1] - th]); bot.push([p[0], p[1] + 0.6]);   // overlaps the stroke so it reads as resting on it
     }
-    // soften the apex: snow rounds the ridge instead of keeping a sharp peak
+    // soften the apex and the lumps: snow rounds the ridge instead of keeping a sharp peak
     for (let pass = 0; pass < 2; pass++) for (let k = 1; k < top.length - 1; k++) top[k][1] = (top[k - 1][1] + top[k][1] * 2 + top[k + 1][1]) / 4;
     const o = t * 0.45, droop = t * 0.5;
+    // underside band (ice/lavender) and a faint shadow just below the snow
+    let underD = `M${f2(bot[0][0])},${f2(bot[0][1])}`;
+    for (let k = 1; k < bot.length; k++) underD += ` L${f2(bot[k][0])},${f2(bot[k][1])}`;
+    for (let k = bot.length - 1; k >= 0; k--) underD += ` L${f2(bot[k][0])},${f2(bot[k][1] - t * 0.38)}`;
+    underD += ' Z';
+    let shadowD = `M${f2(bot[0][0])},${f2(bot[0][1] - 0.2)}`;
+    for (let k = 1; k < bot.length; k++) shadowD += ` L${f2(bot[k][0])},${f2(bot[k][1] - 0.2)}`;
+    for (let k = bot.length - 1; k >= 0; k--) shadowD += ` L${f2(bot[k][0])},${f2(bot[k][1] + 1.3)}`;
+    shadowD += ' Z';
     const [lx, ly] = top[0], [rx, ry] = top[top.length - 1];
     let d = `M${f2(lx)},${f2(ly)}`;
     for (let k = 1; k < top.length; k++) d += ` L${f2(top[k][0])},${f2(top[k][1])}`;
@@ -136,8 +152,8 @@ function isoCap({ L, T, R, t, seed }) {
     let minY = Infinity;
     for (const [, y] of top) if (y < minY) minY = y;
     return {
-        d, topD, shadowD: '', sparkles: [],
-        minX: L[0] - o * 1.4, maxX: R[0] + o * 1.4, minY, maxY: Math.max(L[1], R[1]) + droop * 1.5 + 0.5, baseY: T[1],
+        d, topD, underD, shadowD, sparkles: [],
+        minX: L[0] - o * 1.4, maxX: R[0] + o * 1.4, minY, maxY: Math.max(L[1], R[1]) + droop * 1.5 + 1.5, baseY: T[1],
     };
 }
 
@@ -207,7 +223,7 @@ export function createCaps({ hero, config, reduced }) {
                 const P = ([x, y]) => [ox + (x - LOGO.vx) * s, oy + (y - LOGO.vy) * s - lift];
                 const L = P(LOGO.L), T = P(LOGO.T), R = P(LOGO.R);
                 L[0] -= LOGO.halfStroke * 0.85 * s; R[0] += LOGO.halfStroke * 0.85 * s;     // cover the stroke's rounded ends
-                cap.update(isoCap({ L, T, R, t: Math.max(2, Math.min(4, h * 0.088)), seed: 303 }), 0, 0);
+                cap.update(isoCap({ L, T, R, t: Math.max(2.4, Math.min(4, h * 0.11)), seed: 303 }), 0, 0);
             });
         }
     }

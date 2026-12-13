@@ -46,6 +46,7 @@ export function initWinter(hero, config = WINTER_CONFIG) {
         cleanups.push(() => root.classList.remove('winter-on'));
         const title = hero.querySelector('.hero-v2__title'), sub = hero.querySelector('.hero-v2__sub');
         const cta = hero.querySelector('.btn.btn-primary'), win = hero.querySelector('[data-hero-window]');
+        const hint = hero.querySelector('.hero-v2__hint');
         const first = hero.firstElementChild;   // injected layers go before the content so they paint under it
 
         if (config.atmosphere.enabled) {
@@ -62,7 +63,11 @@ export function initWinter(hero, config = WINTER_CONFIG) {
             hero.insertBefore(back, first);
             hero.appendChild(front);
             cleanups.push(() => { back.remove(); front.remove(); });
-            snow = createSnowfall({ backCanvas: back, frontCanvas: front, config: config.snowfall, sprites: buildSprites(lowPower ? 2 : 4), viewport, lowPower });
+            // the automatic quality level is published as html[data-winter-quality] (1 = full) for diagnostics
+            const setQuality = (q, _n, tier = 0) => { root.dataset.winterQuality = `${q.toFixed(2)}/t${tier}`; };
+            snow = createSnowfall({ backCanvas: back, frontCanvas: front, config: config.snowfall, sprites: buildSprites(lowPower ? 2 : 4), viewport, lowPower, onQuality: setQuality });
+            setQuality(snow.quality);
+            cleanups.push(() => { delete root.dataset.winterQuality; });
         }
 
         // drifts paint above the back snow and under the content: same z-index, later in the DOM
@@ -88,7 +93,14 @@ export function initWinter(hero, config = WINTER_CONFIG) {
                 let contentBottom = 0;
                 for (const el of [cta, win]) if (el) { const o = offsetIn(el, hero); contentBottom = Math.max(contentBottom, o.y + el.offsetHeight); }
                 const hMax = W < 768 ? config.landscape.mobileHeight : config.landscape.height;
-                land.layout(W, Math.max(0, Math.min(hMax, H - contentBottom - 14)));
+                const hDrift = Math.max(0, Math.min(hMax, H - contentBottom - 14));
+                // the scroll hint keeps its original contrast: the drift stays 3px below its box
+                let keep = null;
+                if (hint && hint.offsetWidth) {
+                    const o = offsetIn(hint, hero);
+                    keep = { x0: o.x, x1: o.x + hint.offsetWidth, y: o.y + hint.offsetHeight + 3 - (H - hDrift) };
+                }
+                land.layout(W, hDrift, keep);
             }
             if (caps) caps.layout();
             if (snow && (reduced || !ticking)) snow.step(0, still, reduced ? 0 : window.scrollY * PARALLAX);
@@ -126,11 +138,12 @@ export function initWinter(hero, config = WINTER_CONFIG) {
             pvx *= k; pvy *= k;
             ptr.on = hasPtr; ptr.x = cx - heroLeft; ptr.y = cy - (heroDocTop - scrollY); ptr.vx = pvx; ptr.vy = pvy;
             snow.step(dt, ptr, scrollY * PARALLAX);
+            if (snow.frozen) setTicking(false);   // the governor froze the snow: stop ticking for good
         }
         let unsub = null, ticking = false;
         const setTicking = (on) => {
             if (!snow || reduced) return;
-            if (on && !unsub) { unsub = scheduler.add(tick); ticking = true; }
+            if (on && !unsub && !snow.frozen) { unsub = scheduler.add(tick); ticking = true; }
             else if (!on && unsub) { unsub(); unsub = null; ticking = false; }
         };
         cleanups.push(() => setTicking(false));

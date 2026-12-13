@@ -21,7 +21,7 @@ function layerPattern(layers, len = 40) {
     return out;
 }
 
-export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewport, lowPower }) {
+export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewport, lowPower, onQuality }) {
     const C = config, CAP = C.maxParticles;
     const X = new Float32Array(CAP), Y = new Float32Array(CAP), A = new Float32Array(CAP), V = new Float32Array(CAP);
     const AMP = new Float32Array(CAP), FRQ = new Float32Array(CAP), PH = new Float32Array(CAP);
@@ -37,6 +37,11 @@ export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewp
     let quality = lowPower ? 0.6 : 1, crystalsOn = !lowPower;
     let t = 0, nextGust = gLo + rand() * (gHi - gLo), gustT0 = -1, gustDur = 1, gustAmp = 0, gustNow = 0;
     let costAvg = 0, frames = 0;
+    // frame-rate governor: real frame intervals (GPU and compositing included), not just this script's cost.
+    // tier 0 full · 1 lighter (fewer flakes, no crystals) · 2 snow redrawn at half rate · 3 frozen (one still frame)
+    // timed on the wall clock (frame dt is clamped, which would make a slow device's warm-up take far longer)
+    let tier = 0, emaDt = 1 / 60, warm = 0, sinceTier = 0, half = false, acc = 0, lastNow = 0;
+    const GOV_DT = 1 / 45, GOV_WARM = 2, GOV_HOLD = 1.2;
     // text protection for the front layer: up to 4 rects in hero space {x, y, w, h}, shifted by the content parallax
     const TR = new Float32Array(16); let nRects = 0;
 
@@ -104,7 +109,22 @@ export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewp
      * advance by dt seconds and draw. ptr: { x, y, vx, vy, on } in hero space; shift: content parallax (px).
      * dt = 0 renders a still frame (reduced motion).
      */
+    function govern(dt) {
+        const now = performance.now(), el = lastNow ? Math.min(0.25, (now - lastNow) / 1000) : dt;   // ignore tab-switch gaps
+        lastNow = now;
+        warm += el; sinceTier += el; emaDt = emaDt * 0.94 + el * 0.06;
+        if (tier >= 3 || warm < GOV_WARM || sinceTier < GOV_HOLD || emaDt < GOV_DT) return;
+        tier++; sinceTier = 0; emaDt = 1 / 60;
+        if (tier === 1) { quality *= 0.65; crystalsOn = false; for (let i = 0; i < n; i++) if (K[i] >= 10) { K[i] = 1; DS[i] = 4 + rand() * 4; } n = desired(); }
+        if (onQuality) onQuality(quality, n, tier);
+    }
+
     function step(dt, ptr, shift) {
+        if (dt > 0) {
+            govern(dt);
+            if (tier >= 3) return;                                 // frozen: the last frame stays on the canvas
+            if (tier === 2) { acc += dt; half = !half; if (half) return; dt = acc; acc = 0; }   // redraw every other frame
+        }
         const t0 = performance.now();
         const w = wind(dt), gustAbs = gustNow < 0 ? -gustNow : gustNow;
         bctx.setTransform(dpr, 0, 0, dpr, 0, 0); bctx.clearRect(0, 0, W, H);
@@ -163,7 +183,7 @@ export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewp
         // self-throttle: a lighter snowfall instead of dropped frames (ignore the JIT warm-up)
         if (dt > 0 && ++frames > 90) {
             costAvg = costAvg * 0.92 + (performance.now() - t0) * 0.08;
-            if (costAvg > 8 && n > 40) { quality *= 0.85; crystalsOn = false; n = desired(); costAvg = 0; frames = 0; }
+            if (costAvg > 8 && n > 40) { quality *= 0.85; crystalsOn = false; n = desired(); costAvg = 0; frames = 0; if (onQuality) onQuality(quality, n, tier); }
         }
     }
 
@@ -173,5 +193,7 @@ export function createSnowfall({ backCanvas, frontCanvas, config, sprites, viewp
         step,
         get count() { return n; },
         get cost() { return costAvg; },
+        get quality() { return quality; },
+        get frozen() { return tier >= 3; },
     };
 }
