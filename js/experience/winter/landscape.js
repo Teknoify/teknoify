@@ -15,9 +15,10 @@ const FILLS = {
     front: [[0, '#F8FAFF', 0.96], [0.3, '#E4E9FF', 0.82], [0.62, '#A99BEF', 0.38], [1, '#080B16', 0.9]],
 };
 
-export function createLandscape({ hero, before = null }) {
+/** light: mobile/touch mode, without the turbulence grain (costly to rasterise on phones) and with still glints */
+export function createLandscape({ hero, before = null, light = false }) {
     const wrap = document.createElement('div');
-    wrap.className = 'winter-landscape';
+    wrap.className = light ? 'winter-landscape is-light' : 'winter-landscape';
     wrap.setAttribute('aria-hidden', 'true');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('focusable', 'false');
@@ -77,10 +78,10 @@ export function createLandscape({ hero, before = null }) {
             + '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.6"/>'
             + '<stop offset="0.46" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.54" stop-color="#FFFFFF" stop-opacity="0"/>'
             + '<stop offset="0.7" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.95"/></linearGradient>');
-        // static crystal grain on the front drift (rendered once; never animated)
-        defs.push('<filter id="wl-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" stitchTiles="stitch"/>'
+        // static crystal grain on the front drift (rendered once; never animated); skipped in light mode
+        if (!light) defs.push('<filter id="wl-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" stitchTiles="stitch"/>'
             + '<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.7 -1"/></filter>');
-        body.push(`<rect x="0" y="0" width="${f1(W)}" height="${f1(h)}" filter="url(#wl-grain)" clip-path="url(#wl-clip)" opacity="0.28"/>`);
+        if (!light) body.push(`<rect x="0" y="0" width="${f1(W)}" height="${f1(h)}" filter="url(#wl-grain)" clip-path="url(#wl-clip)" opacity="0.28"/>`);
         // a few sparse glints on the crests
         const rand = mulberry32(99), glints = [];
         const want = Math.min(crest.length, mobile ? 4 : 9);

@@ -1,14 +1,19 @@
 /* ================================================================
-   WINTER — seasonal layer for the homepage hero only
+   WINTER — seasonal layer for the homepage (caps and drifts in the hero,
+   snowfall down the whole page with data-winter-scope="page")
    Linked (disabled) from index.html alone and enabled by
    js/experience/winter/index.js, which also adds html.winter-on and
    injects every node styled here. Every selector is scoped under
    html.winter-on, so without the class this file changes nothing.
    Behaviour and switches: js/experience/winter/config.js.
-   Layering inside the hero (isolated):
-     atmosphere · back/mid snow · drifts   z 0 (DOM order)
-     hero content (.hero-v2__grid)         z 1  (caps live inside it)
-     foreground snow                       z 2
+   Layering, scope "page":
+     main (z 2, isolated): page snow, viewport-fixed           z 0
+                           .home-background-stage (sections)  z 1
+     inside the hero (isolated): atmosphere · drifts           z 0
+                           hero content (caps inside it)       z 1
+                           front snow, viewport-fixed          z 2  (faded out as the hero leaves)
+     footer (z 2, after main): a copy of the snow slice        z -1 (under its content)
+   Layering, scope "hero": back snow z 0 and front snow z 2, both inside the hero.
    ================================================================ */
 html.winter-on {
   --winter-snow: #f8faff;
@@ -46,6 +51,7 @@ html.winter-on .winter-atmosphere {
   inset: 0;
   z-index: 0;
   opacity: calc(var(--winter-atmo, 0.3) * 1.9);
+  contain: strict;
   background:
     radial-gradient(42% 62% at 0% 28%, rgb(139 92 246 / 0.5), transparent 72%),
     radial-gradient(40% 58% at 100% 22%, rgb(139 92 246 / 0.46), transparent 72%),
@@ -64,6 +70,15 @@ html.winter-on .winter-snow {
   height: 100%;
 }
 html.winter-on .winter-snow--front { z-index: 2; }
+/* scope "page": the snow layers follow the viewport, not the hero */
+html.winter-on .winter-snow--page,
+html.winter-on .winter-snow--fixed { position: fixed; }
+html.winter-on .winter-snow--fixed { opacity: 1; transition: opacity 0.6s ease-out; }
+html.winter-on .winter-snow--fixed.is-away { opacity: 0; }
+html.winter-on .winter-snow--footer { z-index: -1; }
+/* the footer stacks above main: its own copy of the snow sits under its content, so its live blur would only
+   re-blur that animated copy every frame; over the dark stage the 86-97% background looks the same without it */
+html.winter-on[data-winter-scope="page"] .site-footer { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ---- bottom-corner drifts ---- */
 html.winter-on .winter-landscape {
@@ -78,7 +93,9 @@ html.winter-on .winter-landscape {
 }
 html.winter-on .winter-landscape svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; }
 html.winter-on .winter-glints { position: absolute; inset: 0; }
-html.winter-on .winter-glint { position: absolute; display: block; border-radius: 50%; background: #fff; box-shadow: 0 0 3px 1px rgb(255 255 255 / 0.55); opacity: 0; will-change: opacity; animation: winter-glint 6s ease-in-out infinite; }
+html.winter-on .winter-glint { position: absolute; display: block; border-radius: 50%; background: #fff; box-shadow: 0 0 3px 1px rgb(255 255 255 / 0.55); opacity: 0; animation: winter-glint 6s ease-in-out infinite; }
+/* light mode: still glints (no running animations on phones) */
+html.winter-on .winter-landscape.is-light .winter-glint { animation: none; opacity: 0.45; }
 @keyframes winter-glint {
   0%, 70%, 100% { opacity: 0; }
   82% { opacity: 0.9; }
