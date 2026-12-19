@@ -115,8 +115,6 @@ html.winter-on .winter-cap.is-settled { opacity: 1; }
 html.winter-on .winter-cap.is-growing { transform: scaleY(var(--winter-grow, 1.2)); }
 /* keep the CTA's focus ring legible under the cap */
 html.winter-on .hero-v2 .btn-primary:focus-visible .winter-cap { opacity: 0.35; }
-/* the header is fixed: its cap leaves with the hero */
-html.winter-on .winter-cap--logo.is-away { opacity: 0; }
 
 /* a box mirroring the library window that shares its tilt (--tx/--ty are set on .hero-v2__visual) */
 html.winter-on .winter-panel-cap {

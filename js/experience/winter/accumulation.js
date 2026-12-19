@@ -209,14 +209,14 @@ export function createCaps({ hero, config, reduced, light = false }) {
         }
     }
 
-    let logoSvg = null;
+    // the logo cap stays on the fixed header for the whole page (both header states)
     if (config.logo) {
         const a = document.querySelector('#header .logo a');
         const img = a && a.querySelector('.logo-lockup');
         if (a && img) {
             const cap = createCapSvg('winter-cap--logo');
             cap.svg.style.setProperty('--winter-grow', '1.4');
-            a.appendChild(cap.svg); nodes.push(cap.svg); logoSvg = cap.svg;
+            a.appendChild(cap.svg); nodes.push(cap.svg);
             items.push(() => {
                 const h = img.offsetHeight;
                 if (!h) return;
@@ -241,7 +241,6 @@ export function createCaps({ hero, config, reduced, light = false }) {
                 }, 1200);
             }, 650);
         },
-        setHeroVisible(v) { if (logoSvg) logoSvg.classList.toggle('is-away', !v); },
         destroy() { clearTimeout(settleTimer); clearTimeout(growTimer); for (const n of nodes) n.remove(); nodes.length = 0; items.length = 0; },
     };
 }

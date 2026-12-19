@@ -11,7 +11,7 @@ import { viewport, scheduler } from '../scroll.js';
 import { WINTER_CONFIG } from './config.js?v=winter2';
 import { buildSprites } from './sprites.js?v=winter2';
 import { createSnowfall } from './snowfall.js?v=winter2';
-import { createCaps, offsetIn } from './accumulation.js?v=winter2';
+import { createCaps, offsetIn } from './accumulation.js?v=winter3';
 import { createLandscape } from './landscape.js?v=winter2';
 
 const PARALLAX = 0.22;   // the hero content's parallax factor (js/experience/hero.js)
@@ -225,7 +225,6 @@ export function initWinter(hero, config = WINTER_CONFIG) {
                 for (const e of entries) {
                     const inView = e.isIntersecting && e.intersectionRatio > 0.15;
                     if (!page) setTicking(e.isIntersecting);
-                    if (caps) caps.setHeroVisible(inView);
                     if (front) front.classList.toggle('is-away', page && !inView);   // the fixed front layer belongs to the hero
                 }
             }, { threshold: [0, 0.15] });
