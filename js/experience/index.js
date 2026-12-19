@@ -5,7 +5,7 @@ import { viewport, scheduler, clamp } from './scroll.js';
 import { createField } from './field.js?v=polish8';
 import { initHero } from './hero.js?v=winter1';
 import { initManifesto } from './manifesto.js';
-import { initJourney } from './journey.js?v=journey-auto';
+import { initJourney } from './journey.js?v=journey-audience';
 import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js';
@@ -45,7 +45,7 @@ scheduler.start();
    paint or the entrance. Switch: js/experience/winter/config.js (review: ?winter=on / ?winter=off). */
 const winterHero = document.querySelector('[data-hero]');
 if (winterHero && document.documentElement.classList.contains('home-v2') && isWinterEnabled(WINTER_CONFIG)) {
-    const boot = () => import('./winter/index.js?v=winter2')
+    const boot = () => import('./winter/index.js?v=winter3')
         .then((m) => m.initWinter(winterHero, WINTER_CONFIG))
         .catch((err) => console.warn('winter theme failed to load', err));
     const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(boot, { timeout: 1200 }) : setTimeout(boot, 200));
