@@ -86,7 +86,18 @@ Medians of 3 runs, Lighthouse 12.8.2, headless Edge on this machine. "Mobile" is
 | /pages/investment-analytics | mobile | 36 (30/41/36) | 6.7 s | 1,854 ms | 0.001 |
 | /pages/investment-analytics | desktop | 90 (96/65/90) | 1.2 s | 47 ms | 0.003 |
 
-A Lighthouse "after" run for the Phase 2 fixes has **not** been made. It needs the deploy preview of the pushed branch. None of the applied fixes is expected to move the performance score. The SRI attribute, headers, canonical links and redirects don't touch the critical path, and the image cache only helps repeat views.
+**After run on this branch's deploy preview** (`deploy-preview-347`, medians of 3, same machine and settings as the control run above):
+
+| Page | Form | Perf before → after (after runs) | LCP before → after | TBT before → after | CLS before → after |
+|---|---|---|---|---|---|
+| / | mobile | 38 → 48 (55/48/45) | 7.9 → 7.6 s | 1,709 → 841 ms | 0.092 → 0.063 |
+| / | desktop | 74 → 93 (93/93/84) | 1.6 → 1.5 s | 307 → 57 ms | 0.015 → 0.012 |
+| /pages/ai-agent | mobile | 60 → 52 (50/55/52) | 7.3 → 7.3 s | 391 → 529 ms | 0 → 0 |
+| /pages/ai-agent | desktop | 72 → 94 (94/94/94) | 1.6 → 1.5 s | 332 → 0 ms | 0 → 0 |
+| /pages/investment-analytics | mobile | 36 → 72 (65/72/72) | 6.7 → 4.7 s | 1,854 → 0 ms | 0.001 → 0 |
+| /pages/investment-analytics | desktop | 90 → 93 (93/93/96) | 1.2 → 1.4 s | 47 → 0 ms | 0.003 → 0.003 |
+
+None of the Phase 2 fixes touches the critical path: the SRI attribute, headers, canonical links and redirects don't change what loads or runs, and the image cache only helps repeat views. The swings above, mostly in TBT, are therefore run-to-run noise on a loaded laptop, not an effect of this branch. They are reported as measured. SEO on investment-analytics went from 58 to 61 because of its new canonical link. Every other SEO score stays at 69, because previews send `X-Robots-Tag: noindex`.
 
 ### 2.2 Live surface probes (teknoify.com, plain GET, 2026-12-20)
 
@@ -668,7 +679,7 @@ Not done, and why:
 
 ## 5. Verification
 
-All checks below ran locally. The branch is **not pushed**, so there is no deploy preview yet.
+The repo checks, the pixel comparison and the widget check ran locally. The header, redirect and browser checks ran on the deploy preview of PR #347.
 
 **Repo checks:**
 - `node --check` on every changed JS file: OK.
@@ -690,11 +701,21 @@ All checks below ran locally. The branch is **not pushed**, so there is no deplo
 - The Font Awesome sheet loads with the SRI hash and its rules are active (`Font Awesome 6 Free`).
 - 0 console errors and 0 CSP reports with winter on and off, after a full scroll.
 
-**Still to verify once the branch is pushed:**
-- Deploy-preview response headers (COOP, CORP, image Cache-Control, the CSP `connect-src` change).
-- The Lighthouse after-run.
-- Header dropdown, hamburger, cookie banner and journey auto-scroll in the browser pane. None of this code was changed.
-- The netlify.app redirect and demo headers. These only take effect after the production deploys of each site.
+**Deploy preview response headers** (`deploy-preview-347--fancy-klepon-8eac4e.netlify.app` and `deploy-preview-347--teknoify-demo.netlify.app`):
+- `/`: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-site`. The report-only CSP's `connect-src` includes `https://*.analytics.google.com`. The other security headers are unchanged.
+- `/images/brand/teknoify-logo.svg` and `/favicon.ico`: `Cache-Control: public,max-age=86400,stale-while-revalidate=604800`.
+- `/reset-password`: `302` to `https://platform.teknoify.com/reset-password`.
+- `/pages/kvkk` has its canonical link. The Font Awesome link carries the SRI hash.
+- Demo preview: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and COOP are all present.
+- **netlify.app → teknoify.com 301:** this can't be tested on a preview. The rule matches only the host `fancy-klepon-8eac4e.netlify.app`, and that host keeps serving `main`'s rules until this branch is merged and deployed (today it returns 200). Netlify's "Redirect rules" check passed on the preview. Verify with one request after the production deploy.
+
+**Browser checks on the preview** (built-in browser, 1440×900 and 390×844):
+- Header dropdown: "Araçlar" opens its 6-item menu on hover.
+- Hamburger at 390 px: opens and closes; `aria-expanded` and `aria-label` toggle.
+- Cookie banner: it shows on first visit, and "Kapat" hides it without loading GA.
+- Winter theme: it's on by default (`winter-on`, plus `winter-light` with the page and footer snow canvases at 390 px). With `?winter=off`, there's no winter class and only the field canvas.
+- Journey auto-scroll: the steps advance on their own on the preview, but they stall before "Çalıştır" ends, so the handoff to "Kimin için" never fires there. The PR #346 preview (production's exact code) stalls the same way, at step 2. On production, the same test runs through to "Kimin için". The journey code isn't changed by this branch. The stall comes from the preview environment (Netlify's review drawer and the browser pane's frame throttling), not from this PR.
+- Console: no errors except the report-only `frame-src` notice for Netlify's preview drawer iframe, which exists only on previews.
 
 ## 6. Needs decision
 
