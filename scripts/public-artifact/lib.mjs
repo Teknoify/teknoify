@@ -115,7 +115,9 @@ export function resolveLocal(fromRel, spec) {
 
 const ATTR_RE = /\b(href|src|srcset|data-src|poster|xlink:href)\s*=\s*("([^"]*)"|'([^']*)')/gi;
 const TAG_RE = /<([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>/g;
-const INLINE_SCRIPT_RE = /<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi;
+// inline scripts the browser executes; JSON-LD and other data blocks (type="application/ld+json" etc.) are never
+// fetched from, so their URLs (e.g. https://schema.org) are not resource references
+const INLINE_SCRIPT_RE = /<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["']?application\/(?:ld\+)?json)[^>]*>([\s\S]*?)<\/script>/gi;
 const INLINE_STYLE_RE = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
 
 function contextForTag(tag, attrs, attrName) {

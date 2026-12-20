@@ -4,7 +4,7 @@
 import { scheduler, clamp } from './scroll.js';
 import { createField } from './field.js?v=p01-2';
 import { initHero } from './hero.js?v=p01-2';
-import { initManifesto } from './manifesto.js?v=p01-1';
+import { initManifesto } from './manifesto.js?v=a11y-1';
 import { initJourney } from './journey.js?v=p01-1';
 import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';

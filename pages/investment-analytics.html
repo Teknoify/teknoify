@@ -7,7 +7,20 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png" />
     <title>Yatırım Analizleri | Teknoify</title>
+    <meta name="description" content="Finansal özgürlük hesaplayıcıları, perakende sektörü analizleri, mağaza sayısı grafikleri ve şirket bazlı yatırım metrikleriyle kişisel analiz merkezi.">
     <link rel="canonical" href="https://teknoify.com/pages/investment-analytics">
+    <!-- shell:social -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Teknoify">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Yatırım Analizleri | Teknoify">
+<meta property="og:description" content="Finansal özgürlük hesaplayıcıları, perakende sektörü analizleri, mağaza sayısı grafikleri ve şirket bazlı yatırım metrikleriyle kişisel analiz merkezi.">
+<meta property="og:url" content="https://teknoify.com/pages/investment-analytics">
+<!-- TODO(og:image): needs a 1200x630 share image; then add og:image + og:image:alt and use twitter:card summary_large_image -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Yatırım Analizleri | Teknoify">
+<meta name="twitter:description" content="Finansal özgürlük hesaplayıcıları, perakende sektörü analizleri, mağaza sayısı grafikleri ve şirket bazlı yatırım metrikleriyle kişisel analiz merkezi.">
+<!-- /shell:social -->
 
     <link rel="preload" href="/fonts/inter-tight-latin.77fefe8c.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts-legacy.css?v=fonts-1">
@@ -19,6 +32,9 @@
     <link rel="stylesheet" href="../css/01-foundation/shell-responsive.css?v=mobile5">
 </head>
 <body>
+<!-- shell:skip -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+<!-- /shell:skip -->
 <!-- shell:field -->
 <canvas class="field" data-field data-field-mode="hero" aria-hidden="true"></canvas>
 <div class="field-veil" aria-hidden="true"></div>
@@ -64,7 +80,7 @@
 </header>
 <!-- /shell:header -->
 
-<main class="page-frame home-page-shell investment-page-shell">
+<main id="main" class="page-frame home-page-shell investment-page-shell">
 
     <section class="hero">
 
@@ -435,14 +451,14 @@
                     Yapay zeka ve otomasyon çözümleriyle işletmenizi geleceğe taşıyoruz.
                 </p>
                 <div class="social-links">
-                    <a href="#"><svg class="icon" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#linkedin-in"></use></svg></a>
-                    <a href="#"><svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#twitter"></use></svg></a>
-                    <a href="#"><svg class="icon" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#instagram"></use></svg></a>
+                    <a href="#" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#linkedin-in"></use></svg></a>
+                    <a href="#" aria-label="X (Twitter)"><svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#twitter"></use></svg></a>
+                    <a href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#instagram"></use></svg></a>
                 </div>
             </div>
 
             <div class="footer-col">
-                <h4>Yasal</h4>
+                <h4 aria-level="3">Yasal</h4>
                 <ul>
                     <li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li>
                     <li><a href="gizlilik.html">Gizlilik Sözleşmesi</a></li>
@@ -455,7 +471,7 @@
             </div>
 
             <div class="footer-col">
-                <h4>Bize Ulaşın</h4>
+                <h4 aria-level="3">Bize Ulaşın</h4>
                 <ul class="contact-list">
                     <li><svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#envelope"></use></svg> info@teknoify.com</li>
                     <li><svg class="icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#map-marker-alt"></use></svg> İstanbul, Türkiye</li>
@@ -493,6 +509,7 @@
         role="dialog"
         aria-modal="false"
         aria-hidden="true"
+        inert
         aria-labelledby="investment-chatbot-title"
         aria-describedby="investment-chatbot-subtitle"
         data-chatbot-panel
@@ -562,7 +579,7 @@
 ></script>
 <script src="../js/script.js?v=icons-1" defer></script>
 <script type="module" src="../js/experience/shell.js?v=p01-2"></script>
-<script src="../js/investment-analytics.js?v=icons-1" defer></script>
+<script src="../js/investment-analytics.js?v=a11y-1" defer></script>
 <!-- shell:consent -->
 <script src="/js/cookies.js?v=icons-1" data-privacy-title="Gizlilik Sözleşmesi" defer></script>
 <!-- /shell:consent -->

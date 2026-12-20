@@ -5,9 +5,14 @@ import { viewport, scheduler, pinProgress, clamp, easeOut, nearView } from './sc
 export function initManifesto(section) {
     if (!section) return;
     const text = section.querySelector('[data-manifesto-text]');
-    const raw = text.textContent.trim().split(/\s+/);
+    const sentence = text.textContent.trim();
+    const raw = sentence.split(/\s+/);
     text.textContent = '';
-    const words = raw.map((w, i) => { const s = document.createElement('span'); s.className = 'manifesto__w'; s.textContent = w; text.appendChild(s); if (i < raw.length - 1) text.appendChild(document.createTextNode(' ')); return s; });
+    // A-01: assistive technology reads the statement once, as one phrase (.sr-only, no layout); the per-word
+    // spans that fade in on scroll are presentation only, so their pre-reveal opacity is not announced as text.
+    const spoken = document.createElement('span'); spoken.className = 'sr-only'; spoken.textContent = sentence; text.appendChild(spoken);
+    const shown = document.createElement('span'); shown.setAttribute('aria-hidden', 'true'); text.appendChild(shown);
+    const words = raw.map((w, i) => { const s = document.createElement('span'); s.className = 'manifesto__w'; s.textContent = w; shown.appendChild(s); if (i < raw.length - 1) shown.appendChild(document.createTextNode(' ')); return s; });
     if (viewport.reduced) { words.forEach((w) => { w.style.opacity = '1'; }); }
     let lastP = -1;
     const near = nearView(section);
