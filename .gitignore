@@ -21,3 +21,8 @@ Thumbs.db
 
 # Public artifact build report
 .artifact-report.json
+
+# Python (services/, dashboard backends, scripts)
+__pycache__/
+*.pyc
+.venv/
