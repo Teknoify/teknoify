@@ -15,7 +15,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
   NPM_FLAGS = "--no-audit --no-fund"
 
 # Post-processing is pinned so link-rewriting behaviour is versioned instead of living only in the UI.

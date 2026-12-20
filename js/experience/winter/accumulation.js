@@ -82,7 +82,7 @@ function roundedTopCap({ w, r, t, o, seed, sparkleCount }) {
     }
     // rounded, pillowy surface: relax the top line a few times
     for (let pass = 0; pass < 3; pass++) for (let k = 1; k < top.length - 1; k++) top[k][1] = (top[k - 1][1] + top[k][1] * 2 + top[k + 1][1]) / 4;
-    const [lx, ly] = top[0], [rx, ry] = top[top.length - 1];
+    const [lx, ly] = top[0], [, ry] = top[top.length - 1];
     let d = `M${f2(lx)},${f2(ly)}`;
     for (let k = 1; k < top.length; k++) d += ` L${f2(top[k][0])},${f2(top[k][1])}`;
     // convex rolls over the rounded corners: they bulge slightly past the edge and meet the surface, never curl under
@@ -139,7 +139,7 @@ function isoCap({ L, T, R, t, seed }) {
     for (let k = 1; k < bot.length; k++) shadowD += ` L${f2(bot[k][0])},${f2(bot[k][1] - 0.2)}`;
     for (let k = bot.length - 1; k >= 0; k--) shadowD += ` L${f2(bot[k][0])},${f2(bot[k][1] + 1.3)}`;
     shadowD += ' Z';
-    const [lx, ly] = top[0], [rx, ry] = top[top.length - 1];
+    const [lx, ly] = top[0], [, ry] = top[top.length - 1];
     let d = `M${f2(lx)},${f2(ly)}`;
     for (let k = 1; k < top.length; k++) d += ` L${f2(top[k][0])},${f2(top[k][1])}`;
     d += ` Q${f2(R[0] + o * 1.2)},${f2(ry)} ${f2(R[0] + o)},${f2(R[1] + droop)}`;

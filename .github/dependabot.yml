@@ -1,0 +1,35 @@
+# Dependabot version updates (S-14 in docs/audits/2026-12-marketing-site-audit.md).
+# One grouped PR per ecosystem and at most one open at a time each, so never more than 3 open PRs.
+# The marketing site itself has no runtime dependencies; npm and pip cover the two services that
+# ship real manifests (services/market-data-proxy and services/equity-data-service).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 1
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/services/market-data-proxy"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 1
+    groups:
+      market-data-proxy-npm:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/services/equity-data-service"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 1
+    groups:
+      equity-data-service-pip:
+        patterns:
+          - "*"

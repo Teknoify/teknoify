@@ -2,7 +2,7 @@
    moves from chaos toward order. Reduced motion: every word fully visible, field static. */
 import { viewport, scheduler, pinProgress, clamp, easeOut } from './scroll.js';
 
-export function initManifesto(section, field) {
+export function initManifesto(section) {
     if (!section) return;
     const text = section.querySelector('[data-manifesto-text]');
     const raw = text.textContent.trim().split(/\s+/);

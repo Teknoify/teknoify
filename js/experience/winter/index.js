@@ -11,7 +11,7 @@ import { viewport, scheduler } from '../scroll.js';
 import { WINTER_CONFIG } from './config.js?v=winter2';
 import { buildSprites } from './sprites.js?v=winter2';
 import { createSnowfall } from './snowfall.js?v=winter2';
-import { createCaps, offsetIn } from './accumulation.js?v=winter3';
+import { createCaps, offsetIn } from './accumulation.js?v=lint-1';
 import { createLandscape } from './landscape.js?v=winter2';
 
 const PARALLAX = 0.22;   // the hero content's parallax factor (js/experience/hero.js)
