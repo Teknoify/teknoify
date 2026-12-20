@@ -128,12 +128,14 @@ export function createField(canvas) {
         const t0 = performance.now();
         compute(dt * MS, nowS); draw(nowS * MS);
         costAvg = costAvg * 0.9 + (performance.now() - t0) * 0.1;
-        if (costAvg > 9 && extra < 24) { extra += 6; resize(); costAvg = 0; }                             // self-throttle: coarser grid instead of dropped frames
+        if (costAvg > 9 && extra < 24) { extra += 6; resizeAndDraw(); costAvg = 0; }                       // self-throttle: coarser grid instead of dropped frames
     }
-    resize();
+    // Setting canvas.width clears the canvas, so every resize redraws in the same task: otherwise a busy main thread
+    // (the self-throttle above fires exactly then) composites the cleared canvas as a black frame until the next tick.
+    function resizeAndDraw() { resize(); const s = performance.now() / 1000; compute(0, s); draw(reduced ? 0 : s); }
     // P-01: one static frame right away, so the page never shows a blank background while the loop waits for idle
-    compute(0, performance.now() / 1000); draw(reduced ? 0 : performance.now() / 1000);
-    scheduler.onResize(resize);
+    resizeAndDraw();
+    scheduler.onResize(resizeAndDraw);
     scheduler.add(tick);
     return {
         set(name) { const m = MODES[name] || MODES.calm; for (const k of KEYS) target[k] = m[k]; dirty = true; },

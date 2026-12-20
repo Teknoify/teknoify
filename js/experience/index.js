@@ -2,8 +2,8 @@
    journey, the audience split, the capability catalog, the closing sections and the field pointer layer to one scheduler. Sections declare the field state they own with
    data-field; the manifesto blends chaos → order with its own progress. */
 import { scheduler, clamp } from './scroll.js';
-import { createField } from './field.js?v=p01-1';
-import { initHero } from './hero.js?v=p01-1';
+import { createField } from './field.js?v=p01-2';
+import { initHero } from './hero.js?v=p01-2';
 import { initManifesto } from './manifesto.js?v=p01-1';
 import { initJourney } from './journey.js?v=p01-1';
 import { initPointer } from './pointer.js';

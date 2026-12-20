@@ -44,9 +44,18 @@ export function initHero(root, field) {
         const type = () => { i++; if (input) input.textContent = QUERY.slice(0, i); if (i < QUERY.length) at(24 + Math.random() * 30, type); else { at(260, () => rows.forEach((r, k) => at(k * 160, () => { r.classList.add('is-on'); if (count) count.textContent = `${k + 1} sonuç`; }))); } };
         at(900, type);
     }
-    // P-01: the entrance no longer waits for the web fonts (font-display: swap already covers them); it starts once the
-    // first frame is on screen. When the fonts arrive, the headline's glyph box is measured again for the field's shade.
-    requestAnimationFrame(() => requestAnimationFrame(ready));
+    // P-01: phones and touch screens (the same query as the CSS fast path in hero.css) start the entrance once the first
+    // frame is on screen, without waiting for the web fonts (font-display: swap covers them). Desktop keeps the original
+    // choreography: wait for the fonts, at most 900 ms, so the headline never rises in the fallback face and swaps mid-way.
+    // ready() runs once (before, a font load after the 900 ms fallback started a second typing loop in the window).
+    let started = false;
+    const start = () => { if (started) return; started = true; ready(); };
+    if (window.matchMedia('(max-width: 47.99rem), (pointer: coarse)').matches) requestAnimationFrame(() => requestAnimationFrame(start));
+    else {
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();
+        setTimeout(start, 900);   // never wait on fonts for long
+    }
+    // when the fonts arrive after the entrance started, the headline's glyph box is measured again for the field's shade
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (shadeOn) { measureHeadline(); protectHeadline(true); } });
 
     // tilt toward the pointer (fine pointers, motion allowed). The values are also published on the window's
