@@ -966,6 +966,19 @@
     font-size: 0.65rem;
 }
 
+/* the sprite icon is the badge itself: 1.1rem circle, a 0.65rem glyph centred by padding */
+.subscription-plan-features .icon {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.1rem;
+    padding: 0.225rem;
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.18);
+    color: #c4b5fd;
+}
+
 
 .investment-sector-selection-section,
 .investment-stock-analysis-section,
