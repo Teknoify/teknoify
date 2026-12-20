@@ -30,6 +30,8 @@ https://fancy-klepon-8eac4e.netlify.app/*   https://teknoify.com/:splat   301!
 # Forced (!) because the static compatibility page still exists in the artifact; deleting this line
 # restores it. 302, not 301, so no browser caches the mapping. Exact path only.
 /reset-password.html         https://platform.teknoify.com/reset-password   302!
+# Pretty-URL form of the same page (Netlify serves reset-password.html at /reset-password too).
+/reset-password              https://platform.teknoify.com/reset-password   302!
 
 # --- Retired admin / application-only surfaces ---
 /pages/impersonate.html      /404.html   404
