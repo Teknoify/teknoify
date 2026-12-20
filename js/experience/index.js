@@ -1,11 +1,11 @@
 /* Homepage experience v2: wires the environmental field, the hero, the manifesto, the pinned product
    journey, the audience split, the capability catalog, the closing sections and the field pointer layer to one scheduler. Sections declare the field state they own with
    data-field; the manifesto blends chaos → order with its own progress. */
-import { viewport, scheduler, clamp } from './scroll.js';
+import { scheduler, clamp } from './scroll.js';
 import { createField } from './field.js?v=polish8';
 import { initHero } from './hero.js?v=winter1';
-import { initManifesto } from './manifesto.js';
-import { initJourney } from './journey.js?v=journey-a11y-1';
+import { initManifesto } from './manifesto.js?v=lint-1';
+import { initJourney } from './journey.js?v=lint-1';
 import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js';
@@ -15,7 +15,7 @@ import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=winter2';
 const canvas = document.querySelector('[data-field]');
 const field = canvas ? createField(canvas) : { set() {}, blend() {}, pointer() {}, ripple() {} };
 initHero(document.querySelector('[data-hero]'), field);
-initManifesto(document.querySelector('[data-manifesto]'), field);
+initManifesto(document.querySelector('[data-manifesto]'));
 initJourney(document.querySelector('[data-journey]'));
 initPointer(field);
 initAudience(document.querySelector('[data-audience]'));
@@ -45,7 +45,7 @@ scheduler.start();
    paint or the entrance. Switch: js/experience/winter/config.js (review: ?winter=on / ?winter=off). */
 const winterHero = document.querySelector('[data-hero]');
 if (winterHero && document.documentElement.classList.contains('home-v2') && isWinterEnabled(WINTER_CONFIG)) {
-    const boot = () => import('./winter/index.js?v=winter3')
+    const boot = () => import('./winter/index.js?v=lint-1')
         .then((m) => m.initWinter(winterHero, WINTER_CONFIG))
         .catch((err) => console.warn('winter theme failed to load', err));
     const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(boot, { timeout: 1200 }) : setTimeout(boot, 200));

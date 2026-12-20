@@ -8,7 +8,7 @@
    navigation inside the journey hands control back to the visitor for that visit.
    Hand-off to "Kimin için": when the Çalıştır scene has truly finished (every log row shown and the counters
    at their final values) during an untouched viewing, the page glides once to the audience section. */
-import { viewport, scheduler, pinProgress, clamp, easeOut } from './scroll.js';
+import { viewport, scheduler, clamp, easeOut } from './scroll.js';
 
 /** set to false to keep the visitor in the journey after Çalıştır (no glide to the audience section) */
 const AUTO_ADVANCE_TO_AUDIENCE = true;
