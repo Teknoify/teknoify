@@ -1,79 +1,183 @@
+/* Cookie consent (KVKK / GDPR), loaded on every marketing page through the shell (scripts/shell/sync-shell.mjs).
+   Google Analytics (gtag.js) is loaded ONLY after "Kabul et". Nothing is requested from Google before that.
+   Decision: localStorage "teknoify_cookie_consent" = {"v":1,"analytics":true|false,"ts":<ms>}, re-asked after 12 months.
+   The legacy value written by the old banner ("true", or "accepted") migrates to analytics:true; anything else
+   counts as no decision. Consent Mode v2: ad_storage, ad_user_data and ad_personalization are always denied;
+   analytics_storage is granted only with consent. Withdrawal ("Çerez tercihleri" in the footer, then "Reddet")
+   stops every further hit (ga-disable flag), sets analytics_storage to denied and deletes the _ga* cookies. */
+(function () {
+    'use strict';
 
-(function() { 
-    
-    const GA_MEASUREMENT_ID = 'G-1XSJMZ0J2J'; 
+    const GA_MEASUREMENT_ID = 'G-1XSJMZ0J2J';
+    const STORAGE_KEY = 'teknoify_cookie_consent';
+    const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
+    const SHOW_DELAY_MS = 1500;
+    const PRIVACY_URL = '/pages/gizlilik.html';
 
-    function loadGoogleAnalytics() {
-        if (document.getElementById('google-analytics-script')) return;
+    let memoryDecision = null;   // used when localStorage is unavailable (private mode, blocked storage)
+    let banner = null;
+    let returnFocusTo = null;
 
-        console.log("Google Analytics Başlatılıyor: " + GA_MEASUREMENT_ID);
+    // ---- stored decision ----
+    function readDecision() {
+        let raw = null;
+        try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (_e) { return memoryDecision; }
+        if (raw === null) return null;
+        if (raw === 'true' || raw === 'accepted') return saveDecision(true);   // legacy "accepted" → analytics on
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch (_e) { parsed = null; }
+        const valid = parsed && parsed.v === 1 && typeof parsed.analytics === 'boolean' && typeof parsed.ts === 'number';
+        if (!valid || Date.now() - parsed.ts > MAX_AGE_MS || parsed.ts > Date.now() + 60000) {
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch (_e) { /* storage unavailable */ }
+            return null;   // no decision (unknown value, or older than 12 months): ask again
+        }
+        return parsed;
+    }
 
-        const script = document.createElement('script');
-        script.id = 'google-analytics-script';
-        script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-        script.async = true;
-        document.head.appendChild(script);
+    function saveDecision(analytics) {
+        const decision = { v: 1, analytics: analytics === true, ts: Date.now() };
+        memoryDecision = decision;
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(decision)); } catch (_e) { /* memory only */ }
+        return decision;
+    }
+
+    // ---- Google Analytics, consent-gated ----
+    function gtagShim() {
         window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', GA_MEASUREMENT_ID);
+        if (typeof window.gtag !== 'function') {
+            window.gtag = function gtag() { window.dataLayer.push(arguments); };
+        }
+        return window.gtag;
     }
 
-    if (localStorage.getItem("teknoify_cookie_consent")) {
-        loadGoogleAnalytics(); 
-        return; 
+    function enableAnalytics() {
+        const wasDisabled = window['ga-disable-' + GA_MEASUREMENT_ID] === true;
+        window['ga-disable-' + GA_MEASUREMENT_ID] = false;
+        const gtag = gtagShim();
+        if (!document.getElementById('google-analytics-script')) {
+            gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied'
+            });
+            gtag('consent', 'update', { analytics_storage: 'granted' });
+            gtag('js', new Date());
+            gtag('config', GA_MEASUREMENT_ID);
+            const script = document.createElement('script');
+            script.id = 'google-analytics-script';
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
+            document.head.appendChild(script);
+        } else if (wasDisabled) {
+            // consent given again on the same page after a withdrawal
+            gtag('consent', 'update', { analytics_storage: 'granted' });
+            gtag('config', GA_MEASUREMENT_ID);
+        }
     }
 
-    const isPagesDir = window.location.pathname.includes("/pages/");
-    const privacyLink = isPagesDir ? "gizlilik.html" : "pages/gizlilik.html";
-    const kvkkLink = isPagesDir ? "kvkk.html" : "pages/kvkk.html";
+    function disableAnalytics() {
+        window['ga-disable-' + GA_MEASUREMENT_ID] = true;   // gtag.js sends no further hits for this property
+        if (typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', { analytics_storage: 'denied' });
+        }
+        deleteAnalyticsCookies();
+    }
 
-    const bannerHTML = `
-        <div class="cookie-content">
-            <i class="fas fa-cookie-bite cookie-icon"></i>
-            <div class="cookie-text">
-                <h4>Çerez Tercihleri</h4>
-                <p>
-                    Size daha iyi hizmet sunmak, site trafiğini analiz etmek ve kullanıcı deneyimini kişiselleştirmek amacıyla çerezleri (cookies) kullanıyoruz.
-                    Detaylı bilgi için <a href="${kvkkLink}">KVKK Aydınlatma Metni</a> ve <a href="${privacyLink}">Gizlilik Politikamızı</a> inceleyebilirsiniz.
-                </p>
-            </div>
-        </div>
-        <div class="cookie-actions">
-            <button id="btn-cookie-close" class="btn-cookie-close">Kapat</button>
-            <button id="btn-cookie-accept" class="btn-cookie-accept">Kabul Et</button>
-        </div>
-    `;
-
-    const bannerDiv = document.createElement("div");
-    bannerDiv.className = "cookie-banner";
-    bannerDiv.innerHTML = bannerHTML;
-    document.body.appendChild(bannerDiv);
-
-    setTimeout(() => {
-        bannerDiv.classList.add("show");
-    }, 1500);
-
-    const acceptBtn = bannerDiv.querySelector("#btn-cookie-accept");
-    const closeBtn = bannerDiv.querySelector("#btn-cookie-close");
-
-    if(acceptBtn) {
-        acceptBtn.addEventListener("click", function() {
-            localStorage.setItem("teknoify_cookie_consent", "true");
-            
-            loadGoogleAnalytics();
-
-            bannerDiv.classList.remove("show");
-            setTimeout(() => bannerDiv.remove(), 600);
+    /** removes _ga, _ga_<container>, _gid and _gat* on this host and every parent domain (.teknoify.com and teknoify.com in production) */
+    function deleteAnalyticsCookies() {
+        const names = document.cookie.split(';')
+            .map((c) => c.split('=')[0].trim())
+            .filter((n) => n === '_gid' || n.indexOf('_ga') === 0);
+        if (!names.length) return;
+        const parts = window.location.hostname.split('.');
+        const domains = [''];
+        for (let i = 0; i < parts.length - 1; i++) {
+            const d = parts.slice(i).join('.');
+            domains.push(d, '.' + d);
+        }
+        const expired = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/';
+        names.forEach((name) => {
+            domains.forEach((domain) => {
+                document.cookie = name + expired + (domain ? '; domain=' + domain : '');
+            });
         });
     }
 
-    if(closeBtn) {
-        closeBtn.addEventListener("click", function() {
-            bannerDiv.classList.remove("show");
-        });
+    function applyDecision(decision) {
+        if (decision && decision.analytics) enableAnalytics();
+        else if (decision) disableAnalytics();
     }
 
+    // ---- banner ----
+    function buildBanner() {
+        const el = document.createElement('div');
+        el.className = 'cookie-banner';
+        el.setAttribute('role', 'region');
+        el.setAttribute('aria-label', 'Çerez tercihleri');
+        el.innerHTML =
+            '<div class="cookie-content">' +
+                '<i class="fas fa-cookie-bite cookie-icon" aria-hidden="true"></i>' +
+                '<div class="cookie-text">' +
+                    '<h4>Çerez Tercihleri</h4>' +
+                    '<p>Sitemizi geliştirmek için analitik çerezler kullanıyoruz. Yalnızca onay verirseniz Google Analytics çalışır. ' +
+                    '<a href="' + PRIVACY_URL + '">Gizlilik Politikası</a></p>' +
+                '</div>' +
+            '</div>' +
+            '<div class="cookie-actions">' +
+                '<button type="button" class="btn-cookie" data-consent-choice="reject">Reddet</button>' +
+                '<button type="button" class="btn-cookie" data-consent-choice="accept">Kabul et</button>' +
+            '</div>';
+        el.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-consent-choice]');
+            if (!btn) return;
+            const decision = saveDecision(btn.getAttribute('data-consent-choice') === 'accept');
+            applyDecision(decision);
+            hideBanner();
+        });
+        document.body.appendChild(el);
+        return el;
+    }
+
+    function showBanner(focusFirst) {
+        if (!banner) banner = buildBanner();
+        void banner.offsetWidth;   // let a freshly added banner start from its hidden position
+        banner.classList.add('show');
+        if (focusFirst) {
+            const first = banner.querySelector('[data-consent-choice]');
+            if (first) first.focus({ preventScroll: true });
+        }
+    }
+
+    function hideBanner() {
+        if (!banner) return;
+        const hadFocus = banner.contains(document.activeElement);
+        banner.classList.remove('show');
+        if (hadFocus && returnFocusTo && document.contains(returnFocusTo)) returnFocusTo.focus();
+        returnFocusTo = null;
+    }
+
+    // "Çerez tercihleri" in the footer reopens the banner (a link with role="button": Enter and Space both work)
+    function openPreferences(e, trigger) {
+        e.preventDefault();
+        returnFocusTo = trigger;
+        showBanner(true);
+    }
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest && e.target.closest('[data-cookie-preferences]');
+        if (trigger) openPreferences(e, trigger);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== ' ' && e.key !== 'Spacebar') return;
+        const trigger = e.target.closest && e.target.closest('[data-cookie-preferences]');
+        if (trigger) openPreferences(e, trigger);
+    });
+
+    // ---- start ----
+    const decision = readDecision();
+    if (decision) {
+        applyDecision(decision);
+    } else {
+        window.setTimeout(() => { if (!readDecision()) showBanner(false); }, SHOW_DELAY_MS);
+    }
 })();
-
-
