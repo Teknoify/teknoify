@@ -16,6 +16,10 @@
  *   <!-- shell:footer --> ... <!-- /shell:footer -->   the canonical footer (scripts/shell/footer.template.html:
  *                                                       the homepage footer with destination placeholders);
  *                                                       opt-in, only pages carrying the markers receive it
+ *   <!-- shell:consent --> ... <!-- /shell:consent --> the cookie-consent script (every marketing page; the demo
+ *                                                       has no analytics and carries none)
+ *   <!-- shell:cookie-link --> ... <!-- /shell:cookie-link -->  the footer's "Çerez tercihleri" entry, for pages
+ *                                                       that keep their own footer (the canonical footer has it)
  *
  * The demo deploys from demo/ alone (demo/netlify.toml, Package directory "demo"), so it cannot reach
  * css/ or js/ of the marketing root. Its copies are GENERATED here from the canonical sources:
@@ -58,8 +62,17 @@ const MARKETING_PAGES = [
     { file: 'pages/kullanim-sartlari.html', active: null },
     { file: 'pages/hizmet-sozlesmesi.html', active: null },
 ].map((p) => ({ ...p, origin: 'marketing', field: true }));
+// the subscription page keeps its own header and footer; it only receives the consent script and the footer entry
+const SUBSCRIPTION_PAGE = { file: 'pages/subscription.html', origin: 'marketing', active: null, field: false, header: false };
 // demo.teknoify.com is a retired destination: one branded "wrong place" page that keeps the field but carries no header
-const DEMO_PAGE = { file: 'demo/index.html', origin: 'demo', active: null, field: true, header: false };
+const DEMO_PAGE = { file: 'demo/index.html', origin: 'demo', active: null, field: true, header: false, consent: false };
+
+/** consent banner + consent-gated Google Analytics (js/cookies.js); root-relative so every page resolves it.
+ *  data-privacy-title carries the privacy page's title to the banner's privacy link (no inline script, CSP-safe). */
+const consentMarkup = (privacyTitle) => `<script src="/js/cookies.js?v=consent-2" data-privacy-title="${escapeAttr(privacyTitle)}" defer></script>`;
+const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** reopens the consent banner (js/cookies.js listens for [data-cookie-preferences]); a list item in every footer's legal list */
+const COOKIE_LINK = '<li><a href="#cerez-tercihleri" role="button" data-cookie-preferences>Çerez tercihleri</a></li>';
 
 const FIELD_MARKUP = `<canvas class="field" data-field data-field-mode="hero" aria-hidden="true"></canvas>
 <div class="field-veil" aria-hidden="true"></div>`;
@@ -91,7 +104,7 @@ function stamp(html, name, content, optional = false) {
 }
 
 /** the canonical footer (the homepage footer with destination placeholders); the page's own Araçlar entry is current */
-function renderFooter(template, page) {
+function renderFooter(template, page, privacyTitle) {
     const o = ORIGINS[page.origin];
     const self = path.posix.basename(page.file);
     return template
@@ -99,7 +112,20 @@ function renderFooter(template, page) {
         .replace(/\{\{home\}\}/g, o.home)
         .replace(/\{\{katalog\}\}/g, o.katalog)
         .replace(/\{\{contact\}\}/g, o.contact)
-        .replace(/\{\{pages\}\}/g, o.pages);
+        .replace(/\{\{pages\}\}/g, o.pages)
+        .replace(/\{\{cookie_link\}\}/g, COOKIE_LINK)
+        .replace(/\{\{privacy_title\}\}/g, () => escapeAttr(privacyTitle));
+}
+
+/** the privacy page's own title (its <h1>), the one name every privacy link uses; the <title> must agree */
+async function readPrivacyTitle() {
+    const html = normalize(await read('pages/gizlilik.html'));
+    const h1 = html.match(/<h1[^>]*>([^<]+)<\/h1>/);
+    const title = html.match(/<title>([^<]+)<\/title>/);
+    if (!h1) throw new Error('pages/gizlilik.html has no plain-text <h1>');
+    const name = h1[1].trim();
+    if (!title || title[1].split('|')[0].trim() !== name) throw new Error('pages/gizlilik.html: <title> and <h1> disagree');
+    return name;
 }
 
 /** css/style.css with every layered @import inlined into an @layer block, so one file carries the system */
@@ -129,16 +155,19 @@ async function generatedDemoFiles() {
 async function main() {
     const template = normalize(await read('scripts/shell/header.template.html'));
     const footer = normalize(await read('scripts/shell/footer.template.html'));
-    if (/\{\{(?!home|katalog|contact|pages|active_home|active_araclar|active_demo)\w+\}\}/.test(template + footer)) throw new Error('a shell template uses an unknown placeholder');
+    if (/\{\{(?!home|katalog|contact|pages|active_home|active_araclar|active_demo|cookie_link|privacy_title)\w+\}\}/.test(template + footer)) throw new Error('a shell template uses an unknown placeholder');
+    const privacyTitle = await readPrivacyTitle();
     const drift = [];
     const writes = [];
-    const pages = [HOME_PAGE, ...MARKETING_PAGES, DEMO_PAGE];
+    const pages = [HOME_PAGE, ...MARKETING_PAGES, SUBSCRIPTION_PAGE, DEMO_PAGE];
     for (const page of pages) {
         const current = await read(page.file);
         let next = normalize(current);
         if (page.header !== false) next = stamp(next, 'header', renderHeader(template, page));
         if (page.field) next = stamp(next, 'field', FIELD_MARKUP);
-        next = stamp(next, 'footer', renderFooter(footer, page), true);   // opt-in: canonical Araçlar pages carry the markers
+        next = stamp(next, 'footer', renderFooter(footer, page, privacyTitle), true);   // opt-in: canonical Araçlar pages carry the markers
+        next = stamp(next, 'cookie-link', COOKIE_LINK, true);             // opt-in: pages that keep their own footer
+        if (page.consent !== false) next = stamp(next, 'consent', consentMarkup(privacyTitle));
         if (next !== normalize(current)) { drift.push(page.file); writes.push([page.file, next]); }
     }
     for (const [rel, content] of await generatedDemoFiles()) {
