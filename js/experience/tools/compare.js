@@ -41,7 +41,7 @@ function sparkPath(values, w = 120, h = 32) {
 export function initCompare(root) {
     if (!root) return;
     const tabs = Array.from(root.querySelectorAll('[data-product]'));
-    const cards = Array.from(root.querySelectorAll('[data-src]'));
+    const cards = Array.from(root.querySelectorAll('[data-cmp-card]'));
     const diff = root.querySelector('[data-cmp-diff]');
     const set = (card, key, value) => { const el = card.querySelector(`[data-f="${key}"]`); if (el) el.textContent = value; };
     function render(i) {
