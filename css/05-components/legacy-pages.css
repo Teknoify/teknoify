@@ -1,3 +1,65 @@
+/* ================================================================
+   LEGACY PAGES — the rules the pre-redesign pages still use
+   (ai-assistant, gizlilik, hizmet-sozlesmesi, investment-analytics,
+   kullanim-sartlari, kvkk, subscription: own footer, old hero shell).
+   Loaded only by those pages, after css/style.css. Everything sits in
+   the legacy layer, so its precedence is what it was when these rules
+   were imported by style.css (P-08: hero-services.css, home.css and
+   footer.css are no longer shipped to every page).
+   ================================================================ */
+@layer legacy {
+/* ---- from 05-components/hero-services.css (page shell and hero) ---- */
+.home-page-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(20, 24, 38, 0.58), transparent 56%),
+    radial-gradient(ellipse at 50% 78%, rgba(99, 102, 241, 0.06), transparent 52%),
+    linear-gradient(180deg, #050507 0%, #07070a 42%, #050507 100%);
+}
+
+.home-page-shell::before,
+.home-page-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home-page-shell::before {
+  background:
+    radial-gradient(ellipse 82% 30% at 50% 18%, rgba(99, 102, 241, 0.095), transparent 68%),
+    radial-gradient(ellipse 76% 28% at 50% 56%, rgba(125, 211, 252, 0.04), transparent 70%),
+    radial-gradient(ellipse 90% 38% at 50% 92%, rgba(99, 102, 241, 0.045), transparent 72%);
+  opacity: 0.86;
+}
+
+.home-page-shell::after {
+  background: linear-gradient(to bottom, rgba(5, 5, 7, 0) 0%, rgba(5, 5, 7, 0.08) 72%, rgba(5, 5, 7, 0.14) 100%);
+}
+
+.home-background-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  padding-top: 160px; padding-bottom: 80px; min-height: 90vh;
+  display: flex; align-items: center; position: relative; z-index: 1;
+}
+
+.hero-ctas { display: flex; gap: 1rem; }
+
+.hero-right {
+  min-width: 0;
+}
+
+/* ---- from 05-components/footer.css (the legacy footer) ---- */
 /* =========================================
    ULTRA COMPACT FOOTER (Minimum Yükseklik)
    ========================================= */
@@ -209,3 +271,12 @@
     .contact-list li { flex-direction: row; justify-content: center; }
 }
 
+/* ---- from 06-pages/home.css ---- */
+.home-page-shell {
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.home-page-shell ~ .footer {
+    margin-top: 0;
+}
+}

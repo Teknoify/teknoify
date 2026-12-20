@@ -11,3 +11,12 @@
     z-index: 2;
     min-width: 0;
 }
+
+/* Hero heading and lead (moved from the retired 05-components/hero-services.css; kept in the
+   legacy layer so their precedence against the foundation layer is unchanged) */
+@layer legacy {
+    .hero-title {
+      font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; font-weight: 800; margin-bottom: 1.5rem;
+    }
+    .hero-subtitle { font-size: 1.1rem; color: var(--text-muted); max-width: 500px; margin-bottom: 2rem; }
+}

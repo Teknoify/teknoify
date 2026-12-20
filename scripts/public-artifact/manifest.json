@@ -7,6 +7,10 @@
     },
     "outputDir": "dist",
     "overlayDir": "public",
+    "cssBundles": {
+        "$comment": "Layered stylesheet manifests that the build replaces with one bundled, minified file (each @import becomes an @layer block in the same order; see scripts/public-artifact/css-bundle.mjs). verify.mjs checks the bundle keeps this layer order and has no @import left.",
+        "css/style.css": ["tokens", "base", "legacy", "foundation"]
+    },
     "entryPages": [
         "index.html",
         "pages/ai-agent.html",
