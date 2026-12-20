@@ -3,7 +3,7 @@
    card and clicking an index entry moves the page to that card's progress. Below the breakpoint the
    track is a native horizontal scroll-snap area. Vignettes animate only while their card is in view,
    pause when the tab is hidden, and show their end state under reduced motion (CSS). */
-import { viewport, scheduler, clamp } from './scroll.js';
+import { viewport, scheduler, clamp, nearView } from './scroll.js';
 
 export function initCatalog(section) {
     if (!section) return;
@@ -38,8 +38,9 @@ export function initCatalog(section) {
     cards.forEach((c) => io.observe(c));
     document.addEventListener('visibilitychange', () => section.classList.toggle('is-hidden-tab', document.hidden));
 
+    const near = nearView(section);
     scheduler.add(({ changed, H }) => {
-        if (!changed || !wide.matches) return;
+        if (!changed || !wide.matches || !near()) return;
         const r = section.getBoundingClientRect();
         const p = clamp(-r.top / (r.height - H), 0, 1);
         const tx = max * p;

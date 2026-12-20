@@ -1,7 +1,7 @@
 /* Hero: staged entrance, the library-search window that fills with real entries, pointer tilt
    (fine pointers only), and parallax + fade as the visitor leaves. No artificial loader: the
    entrance starts as soon as the document is ready. */
-import { viewport, scheduler, clamp } from './scroll.js';
+import { viewport, scheduler, clamp, nearView } from './scroll.js';
 
 const QUERY = 'Perakende sektöründe rakip analizi yapmak istiyorum';
 export function initHero(root, field) {
@@ -44,8 +44,10 @@ export function initHero(root, field) {
         const type = () => { i++; if (input) input.textContent = QUERY.slice(0, i); if (i < QUERY.length) at(24 + Math.random() * 30, type); else { at(260, () => rows.forEach((r, k) => at(k * 160, () => { r.classList.add('is-on'); if (count) count.textContent = `${k + 1} sonuç`; }))); } };
         at(900, type);
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready, ready); else ready();
-    setTimeout(() => { if (!document.body.classList.contains('is-ready')) ready(); }, 900);   // never wait on fonts for long
+    // P-01: the entrance no longer waits for the web fonts (font-display: swap already covers them); it starts once the
+    // first frame is on screen. When the fonts arrive, the headline's glyph box is measured again for the field's shade.
+    requestAnimationFrame(() => requestAnimationFrame(ready));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (shadeOn) { measureHeadline(); protectHeadline(true); } });
 
     // tilt toward the pointer (fine pointers, motion allowed). The values are also published on the window's
     // parent (.hero-v2__visual) so decorations stacked over the window can share the tilt; the window itself is
@@ -56,9 +58,10 @@ export function initHero(root, field) {
         root.addEventListener('pointermove', (e) => setTilt(-((e.clientY / viewport.H) - 0.5) * 6 + 'deg', ((e.clientX / viewport.W) - 0.5) * 6 + 'deg'), { passive: true });
         root.addEventListener('pointerleave', () => setTilt('0deg', '0deg'));
     }
-    // parallax + fade while leaving
+    // parallax + fade while leaving (skipped once the hero is far off screen: its last values are already final)
+    const near = nearView(root);
     scheduler.add(({ scrollY, changed, H }) => {
-        if (!changed || !inner) return;
+        if (!changed || !inner || !near()) return;
         const hp = clamp(scrollY / H, 0, 1);
         if (!reduced) inner.style.transform = `translate3d(0, ${(scrollY * PARALLAX).toFixed(1)}px, 0)`;
         const op = clamp(1 - hp * 1.25, 0, 1);
