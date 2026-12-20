@@ -5,7 +5,7 @@ import { viewport, scheduler, clamp } from './scroll.js';
 import { createField } from './field.js?v=polish8';
 import { initHero } from './hero.js?v=winter1';
 import { initManifesto } from './manifesto.js';
-import { initJourney } from './journey.js?v=journey-audience';
+import { initJourney } from './journey.js?v=journey-a11y-1';
 import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js';

@@ -31,7 +31,9 @@ export function initJourney(section) {
     // SCENE_DONE[k]: ms after runDemo(k) at which the scene's meaningful state is complete (cursor parked
     // after the final scripted action). ADVANCE_PAUSE: breathing room before the page moves on.
     const SCENE_DONE = [4300, 3600, 5300, 4600], ADVANCE_PAUSE = 900, SETTLE = 900, AUTO_SAFETY = 2500;
-    const autoCapable = !reduced && !viewport.touch;
+    // forced-colors (Windows high contrast) visitors get no scripted scrolling at all (A-04)
+    const forcedColors = window.matchMedia ? window.matchMedia('(forced-colors: active)') : null;
+    const autoCapable = !reduced && !viewport.touch && !(forcedColors && forcedColors.matches);
     let autoEnabled = autoCapable;      // false once the visitor takes control; re-armed when the journey leaves view
     let autoTimer = 0, autoTarget = -1, isAutoAdvancing = false, autoSafety = 0, sceneStartedAt = 0, movedDuringScene = false;
     const clearAuto = () => { clearTimeout(autoTimer); autoTimer = 0; };
@@ -41,7 +43,7 @@ export function initJourney(section) {
     const audience = document.querySelector('[data-audience]'), pin = $('.journey__pin');
     const audienceHead = audience && (audience.querySelector('.audience__head') || audience);
     const AUDIENCE_PAUSE = 1300, AUDIENCE_SAFETY = 4000;
-    let audienceOn = AUTO_ADVANCE_TO_AUDIENCE && Boolean(audience) && !reduced;   // false once used or cancelled
+    let audienceOn = AUTO_ADVANCE_TO_AUDIENCE && Boolean(audience) && !reduced && !(forcedColors && forcedColors.matches);   // false once used or cancelled
     let audienceTimer = 0, audienceScrolling = false, audienceSafety = 0, audienceTarget = 0, enteredAt = 0;
     let runLogsDone = false, runCountsDone = false;
     const cancelAudience = () => { audienceOn = false; clearTimeout(audienceTimer); audienceTimer = 0; };
@@ -166,6 +168,9 @@ export function initJourney(section) {
         window.addEventListener('keydown', (e) => { if (SCROLL_KEYS.has(e.key)) noteUserInput(); }, { passive: true });
         section.addEventListener('pointerdown', () => { if (lastIn) takeControl(); }, { passive: true });
     }
+    // keyboard or assistive focus moving into the journey hands control to the visitor, like a press (A-04)
+    section.addEventListener('focusin', takeControl);
+    if (forcedColors && forcedColors.addEventListener) forcedColors.addEventListener('change', (e) => { if (e.matches) takeControl(); });
     tabs.forEach((t, i) => t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); }));
 
     scheduler.add(({ changed, H }) => {
@@ -183,7 +188,7 @@ export function initJourney(section) {
             // a step change while the journey was already being watched, not caused by the auto scroll, is manual navigation
             if (step !== lastStep && lastIn && inView && lastStep !== -1 && !autoNow) takeControl();
             // leaving the journey ends the visit; a later fresh entry may auto-progress again
-            if (!inView && lastIn) { autoEnabled = autoCapable; if (isAutoAdvancing) endAutoScroll(); }
+            if (!inView && lastIn) { autoEnabled = autoCapable && !(forcedColors && forcedColors.matches); if (isAutoAdvancing) endAutoScroll(); }
             if (step !== lastStep) { tabs.forEach((t, i) => { t.classList.toggle('is-active', i === step); t.setAttribute('aria-selected', String(i === step)); t.tabIndex = i === step ? 0 : -1; }); panels.forEach((pn, i) => { pn.classList.toggle('is-active', i === step); pn.hidden = i !== step; }); title.textContent = TITLES[step]; }
             if (inView && !lastIn) enteredAt = performance.now();
             lastStep = step; lastIn = inView;
