@@ -25,6 +25,7 @@ import {
     parseHeaders,
     urlPathToFiles
 } from './lib.mjs';
+import { readLayerStructure } from './css-bundle.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const manifest = await readManifest();
@@ -188,6 +189,25 @@ if (fileSet.has('_headers')) {
     }
 }
 
+/* 7b. CSS bundles (P-05): one file, no @import left, @layer order statement first and equal to the manifest,
+       every top-level block in a declared layer, in non-decreasing layer order. */
+const bundleNotes = [];
+for (const [rel, layers] of Object.entries(manifest.cssBundles || {})) {
+    if (rel.startsWith('$') || !fileSet.has(rel)) continue;
+    const s = readLayerStructure(await fs.readFile(path.join(DIR, rel), 'utf8'));
+    if (s.hasImport) fail(`${rel}: bundled stylesheet still contains @import`);
+    if (!s.balanced) fail(`${rel}: bundled stylesheet has unbalanced braces`);
+    if (!s.statement || s.statement.join(',') !== layers.join(',')) fail(`${rel}: first statement must be @layer ${layers.join(', ')}; found ${s.statement ? s.statement.join(', ') : 'none'}`);
+    let last = 0;
+    for (const b of s.blocks) {
+        const i = layers.indexOf(b);
+        if (i < 0) fail(`${rel}: block in undeclared layer "${b}"`);
+        else if (i < last) fail(`${rel}: layer "${b}" block appears after a later layer (${layers[last]})`);
+        else last = i;
+    }
+    bundleNotes.push(`${rel} (${s.blocks.length} layer blocks: ${layers.join(' < ')})`);
+}
+
 /* 8. Transitional inventory (informational, always shown) */
 const presentTransitional = files.filter((f) => transitional.has(f));
 
@@ -200,6 +220,7 @@ if (failures.length) {
     for (const f of failures) console.error(`  ✗ ${f}`);
     process.exit(1);
 }
+if (bundleNotes.length) console.log(`  ✓ css bundle layer order: ${bundleNotes.join('; ')}`);
 console.log('  ✓ no forbidden paths, extensions, basenames or content markers');
 console.log('  ✓ every file is under an allowed root or comes from the overlay');
 console.log('  ✓ required files present; robots/sitemap/_redirects/_headers consistent with the artifact');

@@ -32,6 +32,7 @@ import {
     extractRefs,
     parseRedirects
 } from './lib.mjs';
+import { bundleStylesheet, minifyCss } from './css-bundle.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const manifest = await readManifest();
@@ -207,6 +208,20 @@ for (const f of overlayFiles) {
     if (included.has(f)) errors.push(`overlay file "${f}" collides with a repository file selected for the artifact`);
 }
 
+// CSS bundles (P-05): a layered stylesheet manifest is replaced by one bundled file in the artifact;
+// the files it imports are still copied (other pages or tools may load them directly).
+const cssBundles = new Map(); // rel -> { buf, layers, order, sourceBytes }
+for (const [rel, layers] of Object.entries(manifest.cssBundles || {})) {
+    if (rel.startsWith('$') || !included.has(rel)) continue;
+    try {
+        const b = await bundleStylesheet(ROOT, rel);
+        if (b.layers.join(',') !== layers.join(',')) errors.push(`${rel}: @layer order ${b.layers.join(', ')} differs from manifest.cssBundles (${layers.join(', ')})`);
+        cssBundles.set(rel, { buf: Buffer.from(minifyCss(b.css)), layers: b.layers, order: b.order, sourceBytes: Buffer.byteLength(b.css) });
+    } catch (e) {
+        errors.push(`css bundle: ${e.message}`);
+    }
+}
+
 if (errors.length) {
     console.error('\nPUBLIC ARTIFACT BUILD FAILED');
     for (const e of errors) console.error(`  ✗ ${e}`);
@@ -220,7 +235,7 @@ if (!DRY) {
     await fs.mkdir(OUT, { recursive: true });
 }
 for (const rel of [...included.keys()].sort()) {
-    const buf = normalizeContent(rel, await fs.readFile(path.join(ROOT, rel)));
+    const buf = cssBundles.get(rel)?.buf ?? normalizeContent(rel, await fs.readFile(path.join(ROOT, rel)));
     const meta = included.get(rel);
     files.push({
         path: rel,
@@ -258,6 +273,7 @@ const report = {
     navigationLinksOutsideArtifact: navReport,
     unresolvedReferences: unresolved,
     assetLikeStringsNotIncluded: hintsNotIncluded,
+    cssBundles: Object.fromEntries([...cssBundles].map(([rel, b]) => [rel, { layers: b.layers, blocks: b.order, sourceBytes: b.sourceBytes, bundledBytes: b.buf.length }])),
     warnings
 };
 if (REPORT && REPORT !== 'false') await fs.writeFile(REPORT, `${JSON.stringify(report, null, 2)}\n`);
@@ -281,6 +297,7 @@ if (hintsNotIncluded.length) {
     log(`  asset-like strings in JS not auto-included (${hintsNotIncluded.length}):`);
     for (const h of hintsNotIncluded) log(`    - ${h.from} mentions ${h.path}`);
 }
+for (const [rel, b] of cssBundles) log(`  css bundle: ${rel} <- ${b.order.length} @imports inlined (${b.sourceBytes} -> ${b.buf.length} bytes, layers ${b.layers.join(', ')})`);
 log(`  external hosts: ${[...externalHosts.keys()].sort().join(', ')}`);
 for (const w of warnings) log(`  ! ${w}`);
 if (REPORT && REPORT !== 'false') log(`  report: ${path.relative(ROOT, REPORT) || REPORT}`);

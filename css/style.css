@@ -17,10 +17,7 @@
 
 @import url("./03-elements/forms-buttons.css") layer(legacy);
 @import url("./04-objects/layout.css") layer(legacy);
-@import url("./05-components/hero-services.css?v=services-hub-8") layer(legacy);
-@import url("./05-components/contact-modal.css") layer(legacy);
-@import url("./05-components/footer.css?v=icons-1") layer(legacy);
-@import url("./06-pages/home.css") layer(legacy);
+@import url("./05-components/contact-modal.css?v=bundle-1") layer(legacy);
 
 @import url("./01-foundation/typography.css") layer(foundation);
 @import url("./01-foundation/layout.css") layer(foundation);
