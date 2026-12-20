@@ -39,10 +39,14 @@ export function createField(canvas) {
     let extra = 0;                                                    // adaptive cell growth when frames are expensive
     const lowPower = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.connection && navigator.connection.saveData);
     if (lowPower) extra = 12;
+    // P-01: phones and tablets render the field at DPR 1 and about 30 fps (the motion is the same, half the frames)
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const FRAME = 1 / 30 - 0.004;
+    let acc = 0;
     let dirty = true, costAvg = 0;
 
     function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         W = viewport.W; H = viewport.H; asp = W / H;
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
@@ -119,13 +123,18 @@ export function createField(canvas) {
         mouse.x = lerp(mouse.x, mouse.tx, 0.14); mouse.y = lerp(mouse.y, mouse.ty, 0.14);
         while (ripples.length && nowS - ripples[0].t0 > 2.6) ripples.shift();
         if (reduced) { if (!dirty && !moving) return; dirty = false; compute(0, 0); draw(0); return; }   // reduced motion: a still field, redrawn only when the story changes it
+        if (coarse) { acc += dt; if (acc < FRAME) return; dt = acc; acc = 0; }
         const t0 = performance.now();
         compute(dt * MS, nowS); draw(nowS * MS);
         costAvg = costAvg * 0.9 + (performance.now() - t0) * 0.1;
-        if (costAvg > 9 && extra < 24) { extra += 6; resize(); costAvg = 0; }                             // self-throttle: coarser grid instead of dropped frames
+        if (costAvg > 9 && extra < 24) { extra += 6; resizeAndDraw(); costAvg = 0; }                       // self-throttle: coarser grid instead of dropped frames
     }
-    resize();
-    scheduler.onResize(resize);
+    // Setting canvas.width clears the canvas, so every resize redraws in the same task: otherwise a busy main thread
+    // (the self-throttle above fires exactly then) composites the cleared canvas as a black frame until the next tick.
+    function resizeAndDraw() { resize(); const s = performance.now() / 1000; compute(0, s); draw(reduced ? 0 : s); }
+    // P-01: one static frame right away, so the page never shows a blank background while the loop waits for idle
+    resizeAndDraw();
+    scheduler.onResize(resizeAndDraw);
     scheduler.add(tick);
     return {
         set(name) { const m = MODES[name] || MODES.calm; for (const k of KEYS) target[k] = m[k]; dirty = true; },

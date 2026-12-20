@@ -5,7 +5,7 @@
    render, plus the pointer lens and click ripples. No custom cursor: secondary pages keep the native one.
    The canvas declares its state with data-field-mode (default: the hero state). */
 import { scheduler } from './scroll.js';
-import { createField } from './field.js';
+import { createField } from './field.js?v=p01-2';
 
 export function mountShell(root = document) {
     const canvas = root.querySelector('[data-field]');

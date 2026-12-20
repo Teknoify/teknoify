@@ -16,6 +16,9 @@
 .hero-v2__sub { margin: var(--space-6) 0 0; max-width: 52ch; font-size: var(--text-body-lg); line-height: var(--leading-relaxed); color: var(--color-fg-secondary); opacity: 0; transform: translateY(16px); transition: opacity 0.9s 0.55s, transform 0.9s 0.55s var(--ease-out); }
 .hero-v2__actions { margin-top: var(--space-8); display: flex; gap: var(--space-3); flex-wrap: wrap; opacity: 0; transform: translateY(16px); transition: opacity 0.9s 0.7s, transform 0.9s 0.7s var(--ease-out); }
 .is-ready .hero-v2__sub, .is-ready .hero-v2__actions { opacity: 1; transform: none; }
+/* P-01: on phones and touch screens the LCP paragraph is painted with the first frame and only slides into place
+   (no fade from 0, shorter delay). Desktop keeps the fade above. */
+@media (max-width: 47.99rem), (pointer: coarse) { .hero-v2__sub { opacity: 1; transition: transform 0.9s 0.15s var(--ease-out); } }
 .is-ready .hero-v2__line > span { transform: none; }
 .hero-v2__hint { position: absolute; left: var(--gutter); bottom: 34px; display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-fg-tertiary); opacity: 0; transition: opacity 1s 1.3s; }
 .is-ready .hero-v2__hint { opacity: 1; }

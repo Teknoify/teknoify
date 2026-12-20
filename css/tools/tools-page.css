@@ -56,6 +56,8 @@
 .tp-hero__visual { opacity: 0; scale: 0.97; transition: opacity 1s 0.35s, scale 1.2s 0.35s var(--ease-out); }
 .is-ready .tp-hero__line > span { transform: none; }
 .is-ready .tp-hero__sub, .is-ready .tp-hero__actions { opacity: 1; transform: none; }
+/* P-01: on phones and touch screens the LCP paragraph is painted with the first frame and only slides into place */
+@media (max-width: 47.99rem), (pointer: coarse) { .tp-hero__sub { opacity: 1; transition: transform 0.9s 0.15s var(--ease-out); } }
 .is-ready .tp-hero__visual { opacity: 1; scale: 1; }
 @media (min-width: 64rem) {
   .tp-hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
