@@ -13,6 +13,8 @@
     const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
     const SHOW_DELAY_MS = 1500;
     const PRIVACY_URL = '/pages/gizlilik.html';
+    // the privacy page's title, stamped onto this script tag by scripts/shell/sync-shell.mjs from the page's <h1>
+    const PRIVACY_TITLE = (document.currentScript && document.currentScript.getAttribute('data-privacy-title')) || 'Gizlilik Sözleşmesi';
 
     let memoryDecision = null;   // used when localStorage is unavailable (private mode, blocked storage)
     let banner = null;
@@ -121,13 +123,14 @@
                 '<div class="cookie-text">' +
                     '<h4>Çerez Tercihleri</h4>' +
                     '<p>Sitemizi geliştirmek için analitik çerezler kullanıyoruz. Yalnızca onay verirseniz Google Analytics çalışır. ' +
-                    '<a href="' + PRIVACY_URL + '">Gizlilik Politikası</a></p>' +
+                    '<a href="' + PRIVACY_URL + '"></a></p>' +
                 '</div>' +
             '</div>' +
             '<div class="cookie-actions">' +
                 '<button type="button" class="btn-cookie" data-consent-choice="reject">Reddet</button>' +
                 '<button type="button" class="btn-cookie" data-consent-choice="accept">Kabul et</button>' +
             '</div>';
+        el.querySelector('.cookie-text a').textContent = PRIVACY_TITLE;
         el.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-consent-choice]');
             if (!btn) return;
