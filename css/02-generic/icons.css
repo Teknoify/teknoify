@@ -1,0 +1,7 @@
+/* Icons: inline SVG from the site sprite (images/icons.svg, Font Awesome Free 6.5.0 paths) in place of the
+   Font Awesome web font (P-03). Like the font's glyphs: 1em tall, as wide as the icon's viewBox, sitting on the
+   same baseline offset Font Awesome uses for its SVG icons, painted in the text colour. */
+.icon { display: inline-block; height: 1em; width: auto; overflow: visible; vertical-align: -0.125em; fill: currentColor; }
+.icon-spin { animation: icon-spin 2s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-spin { animation: none; } }

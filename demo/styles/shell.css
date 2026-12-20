@@ -275,6 +275,16 @@ button { border: none; background: none; cursor: pointer; }
   }
 }
 }
+@layer base {
+/* ---- 02-generic/icons.css ---- */
+/* Icons: inline SVG from the site sprite (images/icons.svg, Font Awesome Free 6.5.0 paths) in place of the
+   Font Awesome web font (P-03). Like the font's glyphs: 1em tall, as wide as the icon's viewBox, sitting on the
+   same baseline offset Font Awesome uses for its SVG icons, painted in the text colour. */
+.icon { display: inline-block; height: 1em; width: auto; overflow: visible; vertical-align: -0.125em; fill: currentColor; }
+.icon-spin { animation: icon-spin 2s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-spin { animation: none; } }
+}
 
 @layer legacy {
 /* ---- 03-elements/forms-buttons.css ---- */
@@ -1871,7 +1881,7 @@ select option {
     margin-bottom: 0.3rem; /* Satır arası sıkılaştı */
     flex-direction: row-reverse; 
 }
-.contact-list i { color: var(--primary); font-size: 0.8rem; }
+.contact-list i, .contact-list .icon { color: var(--primary); font-size: 0.8rem; }
 
 
 /* Sosyal Medya (İkonlar ufaldı) */
@@ -2973,8 +2983,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-vis
     }
 
     .cookie-icon {
-        /* Font Awesome sets display through --fa-display in unlayered CSS, which outranks this layer */
-        --fa-display: none;
         display: none;
     }
 
@@ -3054,7 +3062,7 @@ html.type-b { --font-display: 'Host Grotesk', 'Inter Tight', system-ui, sans-ser
   content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: -0.35rem;
   height: 2px; background: var(--color-accent); border-radius: 1px;
 }
-.nav-link i { font-size: 0.65em; opacity: 0.7; }
+.nav-link i, .nav-link .icon { font-size: 0.65em; opacity: 0.7; }
 
 /* Dropdown (interim: hover on desktop; the next phase replaces this with a disclosure button) */
 .dropdown-menu {
@@ -3076,9 +3084,10 @@ html.type-b { --font-display: 'Host Grotesk', 'Inter Tight', system-ui, sans-ser
 }
 .dropdown-menu a:hover { color: var(--color-fg-primary); background: rgba(243, 245, 248, 0.05); }
 .dropdown-menu a i { width: 1.1em; color: var(--color-fg-tertiary); }
+.dropdown-menu a .icon { color: var(--color-fg-tertiary); }   /* 1.1em wide through its viewBox (0 0 563.2 512), glyph left-aligned like the font */
 /* the entry of the page being viewed (stamped by scripts/shell/sync-shell.mjs) */
 .dropdown-menu a[aria-current="page"] { color: var(--color-fg-primary); background: rgba(243, 245, 248, 0.05); }
-.dropdown-menu a[aria-current="page"] i { color: var(--color-accent); }
+.dropdown-menu a[aria-current="page"] i, .dropdown-menu a[aria-current="page"] .icon { color: var(--color-accent); }
 
 /* Actions cluster: sign-in (ghost) + start (primary) */
 .nav-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: var(--space-3); }

@@ -139,7 +139,7 @@
     margin-bottom: 0.3rem; /* Satır arası sıkılaştı */
     flex-direction: row-reverse; 
 }
-.contact-list i { color: var(--primary); font-size: 0.8rem; }
+.contact-list i, .contact-list .icon { color: var(--primary); font-size: 0.8rem; }
 
 
 /* Sosyal Medya (İkonlar ufaldı) */

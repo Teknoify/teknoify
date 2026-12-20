@@ -186,9 +186,9 @@
 .item-user { bottom: 30px; right: 10px; animation: counterSpin 10s linear infinite; }
 .item-code { bottom: 30px; left: 10px; animation: counterSpin 10s linear infinite; }
 
-.item-msg i { color: var(--ai-accent); }
-.item-user i { color: #38bdf8; }
-.item-code i { color: #facc15; }
+.item-msg i, .item-msg .icon { color: var(--ai-accent); }
+.item-user i, .item-user .icon { color: #38bdf8; }
+.item-code i, .item-code .icon { color: #facc15; }
 
 @keyframes orbitSpin {
     from { transform: rotate(0deg); }

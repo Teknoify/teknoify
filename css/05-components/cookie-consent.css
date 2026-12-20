@@ -125,8 +125,6 @@
     }
 
     .cookie-icon {
-        /* Font Awesome sets display through --fa-display in unlayered CSS, which outranks this layer */
-        --fa-display: none;
         display: none;
     }
 

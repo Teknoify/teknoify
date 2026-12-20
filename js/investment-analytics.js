@@ -1,4 +1,12 @@
 /** true only for absolute https: URLs; source links are never rendered for any other scheme */
+/** sector icons come from the site sprite (images/icons.svg); viewBoxes as in Font Awesome Free 6.5.0 */
+const SECTOR_ICON_VIEWBOX = { "fa-plane-departure": "0 0 640 512", "fa-car-side": "0 0 640 512", "fa-industry": "0 0 576 512" };
+function sectorIconSvg(icon) {
+    const viewBox = SECTOR_ICON_VIEWBOX[icon];
+    if (!viewBox) return "";
+    return `<svg class="icon" viewBox="${viewBox}" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#${icon.slice(3)}"></use></svg>`;
+}
+
 function isHttpsUrl(value) {
     try {
         return new URL(String(value ?? "").trim()).protocol === "https:";
@@ -1581,7 +1589,7 @@ function isHttpsUrl(value) {
 
                 <div class="investment-sector-placeholder">
                     <div class="investment-sector-placeholder__icon" aria-hidden="true">
-                        <i class="fas ${sector.icon}"></i>
+                        ${sectorIconSvg(sector.icon)}
                     </div>
                     <div>
                         <h3>${sector.placeholderTitle}</h3>
@@ -1778,7 +1786,7 @@ function isHttpsUrl(value) {
                     </div>
 
                     <details class="cagr-advanced-settings compound-advanced-settings">
-                        <summary><span>Gelişmiş Seçenekler</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+                        <summary><span>Gelişmiş Seçenekler</span><svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#chevron-down"></use></svg></summary>
                         <div class="compound-calculator__fields compound-calculator__fields--advanced">
                             <div class="compound-field">
                                 <label for="cagr-inflation-rate">Enflasyon Oranı (%)</label>
@@ -1934,7 +1942,7 @@ function isHttpsUrl(value) {
                     </div>
 
                     <details class="retirement-advanced-settings compound-advanced-settings">
-                        <summary><span>Gelişmiş Seçenekler</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+                        <summary><span>Gelişmiş Seçenekler</span><svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#chevron-down"></use></svg></summary>
                         <div class="compound-calculator__fields compound-calculator__fields--advanced">
                             <div class="compound-field">
                                 <label for="retirement-pre-return">Emeklilik Öncesi Yıllık Getiri Oranı (%)</label>

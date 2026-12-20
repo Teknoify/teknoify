@@ -13,20 +13,21 @@
 
 @import url("./00-settings/tokens.css") layer(tokens);
 @import url("./02-generic/base.css") layer(base);
+@import url("./02-generic/icons.css?v=icons-1") layer(base);
 
 @import url("./03-elements/forms-buttons.css") layer(legacy);
 @import url("./04-objects/layout.css") layer(legacy);
 @import url("./05-components/hero-services.css?v=services-hub-8") layer(legacy);
 @import url("./05-components/contact-modal.css") layer(legacy);
-@import url("./05-components/footer.css?v=footer-flat-1") layer(legacy);
+@import url("./05-components/footer.css?v=icons-1") layer(legacy);
 @import url("./06-pages/home.css") layer(legacy);
 
 @import url("./01-foundation/typography.css") layer(foundation);
 @import url("./01-foundation/layout.css") layer(foundation);
 @import url("./01-foundation/surfaces.css") layer(foundation);
 @import url("./01-foundation/actions.css") layer(foundation);
-@import url("./05-components/cookie-consent.css?v=consent-1") layer(foundation);
-@import url("./01-foundation/header.css") layer(foundation);
+@import url("./05-components/cookie-consent.css?v=icons-1") layer(foundation);
+@import url("./01-foundation/header.css?v=icons-1") layer(foundation);
 @import url("./01-foundation/motion.css") layer(foundation);
 @import url("./01-foundation/experience.css?v=copyfix1") layer(foundation);
 @import url("./01-foundation/hero.css?v=p01-1") layer(foundation);

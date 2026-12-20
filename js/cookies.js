@@ -119,7 +119,7 @@
         el.setAttribute('aria-label', 'Çerez tercihleri');
         el.innerHTML =
             '<div class="cookie-content">' +
-                '<i class="fas fa-cookie-bite cookie-icon" aria-hidden="true"></i>' +
+                '<svg class="icon cookie-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#cookie-bite"></use></svg>' +
                 '<div class="cookie-text">' +
                     '<h4>Çerez Tercihleri</h4>' +
                     '<p>Sitemizi geliştirmek için analitik çerezler kullanıyoruz. Yalnızca onay verirseniz Google Analytics çalışır. ' +

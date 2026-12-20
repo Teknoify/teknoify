@@ -57,7 +57,7 @@ html.type-b { --font-display: 'Host Grotesk', 'Inter Tight', system-ui, sans-ser
   content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: -0.35rem;
   height: 2px; background: var(--color-accent); border-radius: 1px;
 }
-.nav-link i { font-size: 0.65em; opacity: 0.7; }
+.nav-link i, .nav-link .icon { font-size: 0.65em; opacity: 0.7; }
 
 /* Dropdown (interim: hover on desktop; the next phase replaces this with a disclosure button) */
 .dropdown-menu {
@@ -79,9 +79,10 @@ html.type-b { --font-display: 'Host Grotesk', 'Inter Tight', system-ui, sans-ser
 }
 .dropdown-menu a:hover { color: var(--color-fg-primary); background: rgba(243, 245, 248, 0.05); }
 .dropdown-menu a i { width: 1.1em; color: var(--color-fg-tertiary); }
+.dropdown-menu a .icon { color: var(--color-fg-tertiary); }   /* 1.1em wide through its viewBox (0 0 563.2 512), glyph left-aligned like the font */
 /* the entry of the page being viewed (stamped by scripts/shell/sync-shell.mjs) */
 .dropdown-menu a[aria-current="page"] { color: var(--color-fg-primary); background: rgba(243, 245, 248, 0.05); }
-.dropdown-menu a[aria-current="page"] i { color: var(--color-accent); }
+.dropdown-menu a[aria-current="page"] i, .dropdown-menu a[aria-current="page"] .icon { color: var(--color-accent); }
 
 /* Actions cluster: sign-in (ghost) + start (primary) */
 .nav-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: var(--space-3); }

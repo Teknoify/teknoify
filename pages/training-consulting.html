@@ -12,13 +12,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="preload" href="/fonts/schibsted-grotesk-latin.4c8b93f4.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-tight-latin.77fefe8c.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css?v=fonts-1">
 
-    <link rel="stylesheet" href="../css/style.css?v=p01-1">
+    <link rel="stylesheet" href="../css/style.css?v=icons-1">
     <link rel="stylesheet" href="../css/tools/tools-page.css?v=p01-1">
     <!-- secondary-page responsive layer: loaded after the page stylesheets on purpose (unlayered, must win) -->
     <link rel="stylesheet" href="../css/01-foundation/shell-responsive.css?v=mobile5">
@@ -43,14 +41,14 @@
             <ul class="nav-menu" id="navMenu">
                 <li class="nav-item"><a href="/" class="nav-link">Ana Sayfa</a></li>
                 <li class="nav-item dropdown">
-                    <a href="/#katalog" class="nav-link is-active">Araçlar <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <a href="/#katalog" class="nav-link is-active">Araçlar <svg class="icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#chevron-down"></use></svg></a>
                     <ul class="dropdown-menu">
-                        <li><a href="/pages/ai-agent.html"><i class="fas fa-diagram-project" aria-hidden="true"></i> AI Agent</a></li>
-                        <li><a href="/pages/api.html"><i class="fas fa-plug" aria-hidden="true"></i> API &amp; Entegrasyon</a></li>
-                        <li><a href="/pages/rpa.html"><i class="fas fa-robot" aria-hidden="true"></i> Robotik Süreç Otomasyonu</a></li>
-                        <li><a href="/pages/financial-indicators.html"><i class="fas fa-chart-line" aria-hidden="true"></i> Finansal İndikatör &amp; Botlar</a></li>
-                        <li><a href="/pages/webscraping.html"><i class="fas fa-spider" aria-hidden="true"></i> Web Scraping</a></li>
-                        <li><a href="/pages/training-consulting.html" aria-current="page"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Eğitim &amp; Danışmanlık</a></li>
+                        <li><a href="/pages/ai-agent.html"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#diagram-project"></use></svg> AI Agent</a></li>
+                        <li><a href="/pages/api.html"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#plug"></use></svg> API &amp; Entegrasyon</a></li>
+                        <li><a href="/pages/rpa.html"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#robot"></use></svg> Robotik Süreç Otomasyonu</a></li>
+                        <li><a href="/pages/financial-indicators.html"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#chart-line"></use></svg> Finansal İndikatör &amp; Botlar</a></li>
+                        <li><a href="/pages/webscraping.html"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#spider"></use></svg> Web Scraping</a></li>
+                        <li><a href="/pages/training-consulting.html" aria-current="page"><svg class="icon" viewBox="0 0 563.2 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#chalkboard-teacher"></use></svg> Eğitim &amp; Danışmanlık</a></li>
                     </ul>
                 </li>
                 <li class="nav-item"><a href="/#contact" class="nav-link">İletişim</a></li>
@@ -274,10 +272,10 @@
 </footer>
 <!-- /shell:footer -->
 
-<script src="../js/script.js?v=cleanup-1" defer></script>
+<script src="../js/script.js?v=icons-1" defer></script>
 <script type="module" src="../js/experience/tools/training.js?v=tools1"></script>
 <!-- shell:consent -->
-<script src="/js/cookies.js?v=consent-2" data-privacy-title="Gizlilik Sözleşmesi" defer></script>
+<script src="/js/cookies.js?v=icons-1" data-privacy-title="Gizlilik Sözleşmesi" defer></script>
 <!-- /shell:consent -->
 </body>
 </html>

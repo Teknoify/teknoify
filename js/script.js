@@ -222,7 +222,7 @@ class ContactSystem {
     async sendToIP() {
         if (!this.submitBtn) return;
         const origHtml = this.submitBtn.innerHTML;
-        this.submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Gönderiliyor...';
+        this.submitBtn.innerHTML = '<svg class="icon icon-spin" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="/images/icons.svg?v=icons-1#circle-notch"></use></svg> Gönderiliyor...';
         this.submitBtn.disabled = true;
         try {
             const payload = {
