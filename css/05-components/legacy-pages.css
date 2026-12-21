@@ -94,7 +94,7 @@
 
 
 /* --- BAŞLIKLAR (Daha kompakt) --- */
-.footer-col h4 {
+.footer-col h2 {
     color: #fff;
     font-size: 0.9rem; /* Font küçüldü */
     margin-bottom: 0.5rem; /* Başlık altı boşluk azaldı */
@@ -105,7 +105,7 @@
 
 
 /* Başlık Altı Çizgi */
-.footer-col h4::after {
+.footer-col h2::after {
     content: '';
     position: absolute;
     bottom: -4px; /* Çizgi başlığa yaklaştı */
@@ -130,7 +130,7 @@
     text-align: left;
     display: flex; flex-direction: column; align-items: flex-start;
 }
-.footer-col:nth-child(1) h4::after { left: 0; } 
+.footer-col:nth-child(1) h2::after { left: 0; } 
 
 
 /* Logo ayarı (Biraz küçültelim) */
@@ -145,7 +145,7 @@
     text-align: center;
     display: flex; flex-direction: column; align-items: center;
 }
-.footer-col:nth-child(2) h4::after {
+.footer-col:nth-child(2) h2::after {
     left: 50%; transform: translateX(-50%); 
 }
 
@@ -174,7 +174,7 @@
     text-align: right;
     display: flex; flex-direction: column; align-items: flex-end;
 }
-.footer-col:nth-child(3) h4::after {
+.footer-col:nth-child(3) h2::after {
     left: auto; right: 0; 
 }
 
@@ -265,7 +265,7 @@
         border-top: 0;
         padding-left: 0;
     }
-    .footer-col h4::after {
+    .footer-col h2::after {
         left: 50% !important; right: auto !important; transform: translateX(-50%);
     }
     .contact-list li { flex-direction: row; justify-content: center; }

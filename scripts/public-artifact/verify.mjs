@@ -245,6 +245,29 @@ if (fileSet.has('_headers')) {
     }
 }
 const hashNote = `hashed assets: ${hashedFiles.length} files, ${hashedRefs} references, all hashed without ?v=, each immutable by exactly one _headers rule`;
+/* 7a. modulepreload hints: each must resolve to exactly the URL (path + query) that a module script of the same page imports,
+       directly or one level down; otherwise the browser downloads the module twice. */
+let preloadCount = 0;
+for (const rel of files.filter((f) => /\.html?$/i.test(f))) {
+    const html = await fs.readFile(path.join(DIR, rel), 'utf8');
+    const preloads = [...html.matchAll(/<link\b[^>]*\brel=["']modulepreload["'][^>]*>/gi)].map((m) => (m[0].match(/\bhref=["']([^"']+)["']/i) || [])[1]).filter(Boolean);
+    if (!preloads.length) continue;
+    const urlOf = (fromUrl, spec) => new URL(spec, fromUrl).href;
+    const pageUrl = 'https://x/' + rel;
+    const wanted = new Set();
+    for (const m of html.matchAll(/<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+        const entryUrl = urlOf(pageUrl, m[1]);
+        wanted.add(entryUrl);
+        const entryRel = new URL(entryUrl).pathname.slice(1);
+        if (!fileSet.has(entryRel)) continue;
+        const js = await fs.readFile(path.join(DIR, entryRel), 'utf8');
+        for (const im of js.matchAll(/\bfrom\s*["']([^"']+)["']|\bimport\s*["']([^"']+)["']/g)) wanted.add(urlOf(entryUrl, im[1] || im[2]));
+    }
+    for (const p of preloads) {
+        preloadCount++;
+        if (!wanted.has(urlOf(pageUrl, p))) fail(`${rel}: modulepreload ${p} is not the exact URL any module on the page imports (it would be downloaded twice)`);
+    }
+}
 
 /* 7b. CSS bundles (P-05): one file, no @import left, @layer order statement first and equal to the manifest,
        every top-level block in a declared layer, in non-decreasing layer order. */
@@ -282,6 +305,7 @@ if (failures.length) {
 if (bundleNotes.length) console.log(`  ✓ css bundle layer order: ${bundleNotes.join('; ')}`);
 if (cspNote) console.log(`  ✓ ${cspNote}`);
 console.log(`  ✓ ${hashNote}`);
+if (preloadCount) console.log(`  ✓ modulepreload: ${preloadCount} hints, each the exact URL a module on its page imports`);
 console.log('  ✓ no forbidden paths, extensions, basenames or content markers');
 console.log('  ✓ every file is under an allowed root or comes from the overlay');
 console.log('  ✓ required files present; robots/sitemap/_redirects/_headers consistent with the artifact');

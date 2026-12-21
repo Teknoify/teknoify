@@ -1,0 +1,9 @@
+{
+    "name": "@teknoify/css-brace-check",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Local stand-in for a CSS linter: fails when a file under css/ has unbalanced braces. Not the stylelint package.",
+    "bin": {
+        "css-brace-check": "bin/css-brace-check.js"
+    }
+}

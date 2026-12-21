@@ -16,6 +16,8 @@ h1, .t-h1 { font-size: var(--text-h1); line-height: var(--leading-tight); letter
 h2, .t-h2 { font-size: var(--text-h2); line-height: var(--leading-snug); letter-spacing: var(--tracking-heading); }
 h3, .t-h3 { font-size: var(--text-h3); line-height: var(--leading-snug); letter-spacing: var(--tracking-heading); }
 h4 { font-size: var(--text-body-lg); line-height: var(--leading-snug); font-weight: var(--weight-semibold); }
+/* legacy footers: the column headings are h2 (no level gap after the page's h1/h2) but keep the h4 look exactly */
+.footer-col h2 { font-size: var(--text-body-lg); line-height: var(--leading-snug); font-weight: var(--weight-semibold); letter-spacing: inherit; }
 
 p { max-width: var(--container-prose); }
 .t-lead { font-size: var(--text-body-lg); line-height: var(--leading-relaxed); color: var(--color-fg-secondary); }
