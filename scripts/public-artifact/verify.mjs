@@ -155,6 +155,7 @@ if (fileSet.has('_redirects')) {
 }
 
 /* 7. _headers */
+let cspNote = '';
 if (fileSet.has('_headers')) {
     const blocks = parseHeaders(await fs.readFile(path.join(DIR, '_headers'), 'utf8'));
     const global = blocks.find((b) => b.path === '/*');
@@ -184,6 +185,22 @@ if (fileSet.has('_headers')) {
                     if (loaded) fail(`CSP does not cover a host that pages load resources from: ${host} (${[...ctxs].join(', ')})`);
                     else warn(`CSP does not mention host referenced only as a link/connect target: ${host} (${[...ctxs].join(', ')})`);
                 }
+            }
+            // S-07: an ENFORCED policy blocks inline script, inline event handlers and javascript: URLs, so none may ship.
+            if (h['content-security-policy']) {
+                const scriptSrc = (h['content-security-policy'].match(/(?:^|;)\s*script-src\s+([^;]*)/) || [])[1] || '';
+                if (/'unsafe-inline'|'unsafe-eval'/.test(scriptSrc)) fail(`enforced CSP script-src allows ${scriptSrc.match(/'unsafe-(inline|eval)'/)[0]}`);
+                let inline = 0;
+                for (const rel of files.filter((f) => /\.html?$/i.test(f))) {
+                    const html = await fs.readFile(path.join(DIR, rel), 'utf8');
+                    for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+                        if (!/\bsrc\s*=/i.test(m[1]) && !/type\s*=\s*["']?application\/(ld\+)?json/i.test(m[1]) && m[2].trim()) { fail(`${rel}: inline <script> would be blocked by the enforced CSP`); inline++; }
+                    }
+                    const handler = html.match(/<[a-z][^>]*\son[a-z]+\s*=\s*["']/i);
+                    if (handler) { fail(`${rel}: inline event handler would be blocked by the enforced CSP: ${handler[0].slice(0, 80)}`); inline++; }
+                    if (/\bhref\s*=\s*["']\s*javascript:/i.test(html)) { fail(`${rel}: javascript: URL would be blocked by the enforced CSP`); inline++; }
+                }
+                if (!inline) cspNote = 'enforced CSP: no inline scripts, inline event handlers or javascript: URLs in any page';
             }
         }
     }
@@ -221,6 +238,7 @@ if (failures.length) {
     process.exit(1);
 }
 if (bundleNotes.length) console.log(`  ✓ css bundle layer order: ${bundleNotes.join('; ')}`);
+if (cspNote) console.log(`  ✓ ${cspNote}`);
 console.log('  ✓ no forbidden paths, extensions, basenames or content markers');
 console.log('  ✓ every file is under an allowed root or comes from the overlay');
 console.log('  ✓ required files present; robots/sitemap/_redirects/_headers consistent with the artifact');

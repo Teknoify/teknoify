@@ -1,10 +1,12 @@
 # Netlify response headers for teknoify.com. Copied verbatim into the public artifact.
-# The CSP is REPORT-ONLY on purpose while the pages still use inline scripts/styles, Font Awesome and Google
-# Fonts. Since Phase B0 the public site loads no Firebase, App Check or reCAPTCHA, so those hosts are gone.
-# S-07 prep: no page has an inline <script> any more, so script-src is already the strict policy that will
-# be enforced (no 'unsafe-inline', no cdnjs). style-src keeps 'unsafe-inline' for style="" attributes.
+# S-07: the Content-Security-Policy is ENFORCED: the policy that ran report-only after #356, plus
+# upgrade-insecure-requests. Crawled with this header on the deploy preview: 15 pages x 2 viewports x consent
+# accepted/rejected x winter on/off, 0 violations (sec/csp-enforce PR).
+# No page has an inline <script>, inline event handler or javascript: URL; verify.mjs fails the build if one appears.
+# style-src keeps 'unsafe-inline' for style="" attributes and JS-set styles.
 # Every host below comes from the build's external-resource inventory (.artifact-report.json) and verify.mjs
-# fails if a host that pages load resources from is not covered. Enforce after a report-only week (see the S-07 plan).
+# fails if a host that pages load resources from is not covered.
+# ROLLBACK: rename the header back to Content-Security-Policy-Report-Only (same value) and redeploy.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -13,7 +15,7 @@
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-site
-  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://api.teknoify.com https://www.google.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://api.teknoify.com https://www.google.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
 
 # Self-hosted fonts carry a content hash in their file name: cache them for a year (P-04).
 /fonts/*
