@@ -33,6 +33,7 @@ import {
     parseRedirects
 } from './lib.mjs';
 import { bundleStylesheet, minifyCss } from './css-bundle.mjs';
+import { hashAssets, immutableHeaderBlock } from './hash-assets.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const manifest = await readManifest();
@@ -228,31 +229,33 @@ if (errors.length) {
     process.exit(1);
 }
 
-// Write output
+// Output: collect every artifact file, give CSS/JS/fonts/sprite content-hashed names (P-07), then write.
+const outputs = new Map(); // rel -> { buf, meta }
+for (const rel of [...included.keys()].sort()) {
+    outputs.set(rel, { buf: cssBundles.get(rel)?.buf ?? normalizeContent(rel, await fs.readFile(path.join(ROOT, rel))), meta: included.get(rel) });
+}
+for (const rel of overlayFiles) outputs.set(rel, { buf: normalizeContent(rel, await fs.readFile(path.join(overlayDir, rel))), meta: null });
+const hashed = hashAssets(new Map([...outputs].map(([rel, o]) => [rel, o.buf])));
+const renamedTo = hashed.renamed; // source path -> hashed artifact path
+const finalOf = new Map([...outputs.keys()].map((rel) => [renamedTo.get(rel) || rel, rel])); // artifact path -> source path
+if (hashed.files.has('_headers')) hashed.files.set('_headers', Buffer.concat([hashed.files.get('_headers'), Buffer.from(immutableHeaderBlock(renamedTo))]));
+
 const files = [];
 if (!DRY) {
     await fs.rm(OUT, { recursive: true, force: true });
     await fs.mkdir(OUT, { recursive: true });
 }
-for (const rel of [...included.keys()].sort()) {
-    const buf = cssBundles.get(rel)?.buf ?? normalizeContent(rel, await fs.readFile(path.join(ROOT, rel)));
-    const meta = included.get(rel);
+for (const [rel, buf] of [...hashed.files].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const meta = outputs.get(finalOf.get(rel)).meta;
     files.push({
         path: rel,
+        ...(finalOf.get(rel) !== rel ? { source: finalOf.get(rel) } : {}),
         bytes: buf.length,
         sha256: sha256(buf),
-        origin: meta.origin,
-        transitional: meta.transitional,
-        referrers: [...meta.referrers].sort()
+        origin: meta ? meta.origin : 'overlay',
+        transitional: meta ? meta.transitional : false,
+        referrers: meta ? [...meta.referrers].sort() : []
     });
-    if (!DRY) {
-        await fs.mkdir(path.dirname(path.join(OUT, rel)), { recursive: true });
-        await fs.writeFile(path.join(OUT, rel), buf);
-    }
-}
-for (const rel of overlayFiles) {
-    const buf = normalizeContent(rel, await fs.readFile(path.join(overlayDir, rel)));
-    files.push({ path: rel, bytes: buf.length, sha256: sha256(buf), origin: 'overlay', transitional: false, referrers: [] });
     if (!DRY) {
         await fs.mkdir(path.dirname(path.join(OUT, rel)), { recursive: true });
         await fs.writeFile(path.join(OUT, rel), buf);
@@ -273,6 +276,7 @@ const report = {
     navigationLinksOutsideArtifact: navReport,
     unresolvedReferences: unresolved,
     assetLikeStringsNotIncluded: hintsNotIncluded,
+    hashedAssets: Object.fromEntries([...renamedTo].sort()),
     cssBundles: Object.fromEntries([...cssBundles].map(([rel, b]) => [rel, { layers: b.layers, blocks: b.order, sourceBytes: b.sourceBytes, bundledBytes: b.buf.length }])),
     warnings
 };
@@ -297,6 +301,7 @@ if (hintsNotIncluded.length) {
     log(`  asset-like strings in JS not auto-included (${hintsNotIncluded.length}):`);
     for (const h of hintsNotIncluded) log(`    - ${h.from} mentions ${h.path}`);
 }
+log(`  hashed assets: ${renamedTo.size} files renamed to name.<hash8>.ext, references rewritten, ?v= dropped (P-07)`);
 for (const [rel, b] of cssBundles) log(`  css bundle: ${rel} <- ${b.order.length} @imports inlined (${b.sourceBytes} -> ${b.buf.length} bytes, layers ${b.layers.join(', ')})`);
 log(`  external hosts: ${[...externalHosts.keys()].sort().join(', ')}`);
 for (const w of warnings) log(`  ! ${w}`);

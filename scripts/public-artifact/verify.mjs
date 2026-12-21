@@ -26,6 +26,7 @@ import {
     urlPathToFiles
 } from './lib.mjs';
 import { readLayerStructure } from './css-bundle.mjs';
+import { isHashable, HASHED_NAME_RE, scanAssetTokens } from './hash-assets.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const manifest = await readManifest();
@@ -63,7 +64,7 @@ for (const rel of files) {
 
 /* 2. Required files */
 for (const req of manifest.requiredFiles || []) {
-    if (!fileSet.has(req)) fail(`required file missing: ${req}`);
+    if (!fileSet.has(req) && !hashedPathOf(req)) fail(`required file missing: ${req}`);
 }
 
 /* 3. Content markers and internal reference integrity */
@@ -206,11 +207,52 @@ if (fileSet.has('_headers')) {
     }
 }
 
+/* 7c. P-07 hashed assets: every reference to a CSS/JS/font/sprite file points at a content-hashed name that exists,
+       without a ?v= stamp; every hashed file is served immutable by exactly one _headers rule. */
+function unhash(rel) {
+    return rel.replace(/\.[0-9a-f]{8}(\.[a-z0-9]+)$/i, '$1');
+}
+function hashedPathOf(srcRel) {
+    if (fileSet.has(srcRel) && HASHED_NAME_RE.test(srcRel)) return srcRel;
+    return files.find((f) => HASHED_NAME_RE.test(f) && unhash(f) === unhash(srcRel)) || (fileSet.has(srcRel) ? srcRel : null);
+}
+const hashedFiles = files.filter((f) => HASHED_NAME_RE.test(f) && isHashable(unhash(f)));
+for (const f of files.filter((x) => isHashable(x) && !HASHED_NAME_RE.test(x))) fail(`asset without a content hash in its name: ${f}`);
+let hashedRefs = 0;
+for (const rel of files.filter((f) => /\.(html?|css|js|mjs|svg)$/i.test(f))) {
+    const text = await fs.readFile(path.join(DIR, rel), 'utf8');
+    for (const t of scanAssetTokens(rel, text)) {
+        if (!t.target || !isHashable(unhash(t.target))) continue;
+        if (!HASHED_NAME_RE.test(t.target)) {
+            // the source name of an asset that the artifact ships hashed: the reference was not rewritten
+            if (hashedFiles.some((h) => unhash(h) === t.target)) fail(`${rel}: unhashed reference to a hashed asset: ${t.spec}${t.query}`);
+            continue;
+        }
+        hashedRefs++;
+        if (t.query) fail(`${rel}: hashed asset reference still carries a query: ${t.spec}${t.query}`);
+        if (!fileSet.has(t.target)) fail(`${rel}: reference to a missing hashed asset: ${t.spec}`);
+    }
+}
+if (fileSet.has('_headers')) {
+    const blocks = parseHeaders(await fs.readFile(path.join(DIR, '_headers'), 'utf8'));
+    const matches = (pattern, urlPath) => (pattern.endsWith('*') ? urlPath.startsWith(pattern.slice(0, -1)) : urlPath === pattern);
+    const cc = (b) => Object.entries(b.headers).find(([k]) => k.toLowerCase() === 'cache-control');
+    for (const f of hashedFiles) {
+        const rules = blocks.filter((b) => matches(b.path, `/${f}`) && cc(b));
+        if (!rules.length) fail(`_headers: hashed asset /${f} has no Cache-Control rule`);
+        else if (rules.length > 1) fail(`_headers: /${f} matches ${rules.length} Cache-Control rules (${rules.map((b) => b.path).join(', ')}); Netlify would combine them`);
+        else if (!/max-age=31536000/.test(cc(rules[0])[1]) || !/immutable/.test(cc(rules[0])[1])) fail(`_headers: hashed asset /${f} is not immutable: ${cc(rules[0])[1]}`);
+    }
+}
+const hashNote = `hashed assets: ${hashedFiles.length} files, ${hashedRefs} references, all hashed without ?v=, each immutable by exactly one _headers rule`;
+
 /* 7b. CSS bundles (P-05): one file, no @import left, @layer order statement first and equal to the manifest,
        every top-level block in a declared layer, in non-decreasing layer order. */
 const bundleNotes = [];
-for (const [rel, layers] of Object.entries(manifest.cssBundles || {})) {
-    if (rel.startsWith('$') || !fileSet.has(rel)) continue;
+for (const [srcRel, layers] of Object.entries(manifest.cssBundles || {})) {
+    if (srcRel.startsWith('$')) continue;
+    const rel = hashedPathOf(srcRel); // the bundle is emitted under its hashed name (P-07)
+    if (!rel) continue;
     const s = readLayerStructure(await fs.readFile(path.join(DIR, rel), 'utf8'));
     if (s.hasImport) fail(`${rel}: bundled stylesheet still contains @import`);
     if (!s.balanced) fail(`${rel}: bundled stylesheet has unbalanced braces`);
@@ -239,6 +281,7 @@ if (failures.length) {
 }
 if (bundleNotes.length) console.log(`  ✓ css bundle layer order: ${bundleNotes.join('; ')}`);
 if (cspNote) console.log(`  ✓ ${cspNote}`);
+console.log(`  ✓ ${hashNote}`);
 console.log('  ✓ no forbidden paths, extensions, basenames or content markers');
 console.log('  ✓ every file is under an allowed root or comes from the overlay');
 console.log('  ✓ required files present; robots/sitemap/_redirects/_headers consistent with the artifact');
