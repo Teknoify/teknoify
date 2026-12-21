@@ -10,7 +10,7 @@ import { initPointer } from './pointer.js';
 import { initAudience } from './audience.js';
 import { initCatalog } from './catalog.js?v=p01-1';
 import { initClosing } from './closing.js';
-import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=winter2';
+import { WINTER_CONFIG, isWinterEnabled } from './winter/config.js?v=season-1';
 
 const canvas = document.querySelector('[data-field]');
 const field = canvas ? createField(canvas) : { set() {}, blend() {}, pointer() {}, ripple() {} };

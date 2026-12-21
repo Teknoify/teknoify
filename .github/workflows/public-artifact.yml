@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Unit tests (node:test, no dependencies)
+        run: node --test "tests/*.test.mjs"
+
       - name: Check secondary-page shell is in sync
         run: node scripts/shell/sync-shell.mjs --check
 

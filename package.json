@@ -17,7 +17,8 @@
         "check:shell": "node scripts/shell/sync-shell.mjs --check",
         "build:public": "node scripts/public-artifact/build.mjs",
         "verify:public": "node scripts/public-artifact/verify.mjs",
-        "check:public": "npm run check:shell && npm run build:public && npm run verify:public"
+        "check:public": "npm run check:shell && npm run build:public && npm run verify:public",
+        "test:unit": "node --test \"tests/*.test.mjs\""
     },
     "devDependencies": {
         "stylelint": "file:tools/stylelint",

@@ -2,9 +2,12 @@
    only; the snowfall covers the whole home page (scope 'page') or only the hero (scope 'hero').
    Turn the whole theme off with `enabled: false` (nothing else is loaded, injected or ticked; the page renders
    exactly as without the theme). Review overrides, in the style of js/script.js: ?winter=off forces it off,
-   ?winter=on forces it on. Everything visual is scoped under html.winter-on in css/01-foundation/winter.css. */
+   ?winter=on forces it on. Everything visual is scoped under html.winter-on in css/01-foundation/winter.css.
+   Season end: `activeUntil` ('YYYY-MM-DD', the last day the theme shows, as a calendar day in Europe/Istanbul). From the next
+   day on the theme behaves exactly like `enabled: false`; ?winter=on still forces it on for previews. */
 export const WINTER_CONFIG = {
     enabled: true,
+    activeUntil: '2027-03-01',     // last day of the season (Europe/Istanbul); off from 2027-03-02 00:00 TRT
     snowfall: {
         enabled: true,
         scope: 'page',              // 'page': snow down the whole home page, behind the content · 'hero': the hero only
@@ -30,11 +33,27 @@ export const WINTER_CONFIG = {
     atmosphere: { enabled: true, intensity: 0.3 },
 };
 
-/** the effective switch: the review query flag wins over the config */
-export function isWinterEnabled(config = WINTER_CONFIG) {
+/** today's calendar date in Europe/Istanbul as 'YYYY-MM-DD' (fixed UTC+3 if the runtime lacks time-zone data; Türkiye has no DST) */
+export function istanbulDate(now = new Date()) {
+    try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+        const get = (t) => parts.find((p) => p.type === t).value;
+        return `${get('year')}-${get('month')}-${get('day')}`;
+    } catch (_e) {
+        return new Date(now.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+}
+
+/** the season is over once the Istanbul calendar date is past activeUntil (no activeUntil: no end) */
+export function isWinterExpired(config = WINTER_CONFIG, now = new Date()) {
+    return Boolean(config && config.activeUntil) && istanbulDate(now) > config.activeUntil;
+}
+
+/** the effective switch: the review query flag wins over the config (enabled, then the season end) */
+export function isWinterEnabled(config = WINTER_CONFIG, now = new Date(), search = null) {
     let flag = null;
-    try { flag = new URLSearchParams(window.location.search).get('winter'); } catch (_e) { flag = null; }
+    try { flag = new URLSearchParams(search ?? window.location.search).get('winter'); } catch (_e) { flag = null; }
     if (flag === 'off') return false;
     if (flag === 'on') return true;
-    return Boolean(config && config.enabled);
+    return Boolean(config && config.enabled) && !isWinterExpired(config, now);
 }
