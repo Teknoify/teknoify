@@ -29,6 +29,8 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /images/favicon-32.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/images/og-default.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /images/favicon.svg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.ico

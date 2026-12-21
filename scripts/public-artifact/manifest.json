@@ -39,7 +39,8 @@
     "staticFiles": {
         "$comment": "Files fetched at runtime by JavaScript through variables the crawler cannot follow. Listed explicitly so data exposure is a deliberate decision.",
         "data/currency/usd_try_rates.json": "Fetched by js/investment-analytics.js; produced by .github/workflows/update-usd-try-rates.yml.",
-        "data/investment-analytics/supermarket_dataset.json": "Fetched by js/investment-analytics.js."
+        "data/investment-analytics/supermarket_dataset.json": "Fetched by js/investment-analytics.js.",
+        "images/og-default.png": "Share image: referenced only by absolute URL in og:image / twitter:image (written by scripts/shell/sync-shell.mjs), which the crawler does not follow."
     },
     "allowedRoots": [
         "index.html",
@@ -143,6 +144,7 @@
         "_redirects",
         "_headers",
         "robots.txt",
+        "images/og-default.png",
         "sitemap.xml",
         "404.html"
     ],
