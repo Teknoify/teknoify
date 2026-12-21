@@ -146,6 +146,7 @@
         "robots.txt",
         "images/og-default.png",
         "sitemap.xml",
+        ".well-known/security.txt",
         "404.html"
     ],
     "contentMarkers": {
