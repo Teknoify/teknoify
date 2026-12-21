@@ -1,0 +1,7 @@
+{
+    "name": "@teknoify/css-lint-config",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Local shared config placeholder for .stylelintrc.json. Not the stylelint-config-standard package.",
+    "main": "index.js"
+}

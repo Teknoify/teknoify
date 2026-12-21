@@ -7,7 +7,7 @@
         "format": "prettier --write \"**/*.{html,css,js,md,json}\"",
         "format:check": "prettier --check \"**/*.{html,css,js,md,json}\"",
         "lint:js": "eslint js/**/*.js",
-        "lint:css": "stylelint \"css/**/*.css\"",
+        "lint:css": "css-brace-check \"css/**/*.css\"",
         "check": "npm run format:check && npm run lint:js && npm run lint:css",
         "update:usdtry": "node scripts/update-usd-try-rates.mjs",
         "build:stock-doc-catalog": "node scripts/build-stock-document-catalog.mjs",
@@ -21,7 +21,7 @@
         "test:unit": "node --test \"tests/*.test.mjs\""
     },
     "devDependencies": {
-        "stylelint": "file:tools/stylelint",
-        "stylelint-config-standard": "file:tools/stylelint-config-standard"
+        "@teknoify/css-brace-check": "file:tools/css-brace-check",
+        "@teknoify/css-lint-config": "file:tools/css-lint-config"
     }
 }
