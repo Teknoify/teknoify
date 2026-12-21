@@ -7,8 +7,6 @@
 # Every host below comes from the build's external-resource inventory (.artifact-report.json) and verify.mjs
 # fails if a host that pages load resources from is not covered.
 # ROLLBACK: rename the header back to Content-Security-Policy-Report-Only (same value) and redeploy.
-# api.teknoify.com is not in connect-src: nothing calls it (the contact form it served was removed; js/script.js ContactSystem only
-# starts on a .contact-form, which no page has), and the subdomain is being retired.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

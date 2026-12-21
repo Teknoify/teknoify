@@ -1,5 +1,7 @@
 # Phase 4G: `js/script.js` Login Redirect Migration Checklist
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 ## 1. Title and purpose
 
 This document is the **Phase 4G** planning checklist for a future

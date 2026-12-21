@@ -1,5 +1,7 @@
 # Teknoify marketing site: optimization and security audit (December 2026)
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 - **Scope:** teknoify.com (Netlify site `fancy-klepon-8eac4e`, built from `scripts/public-artifact`), demo.teknoify.com (separate Netlify site, publish dir `demo/`), and the repository `Teknoify/teknoify` at `origin/main` `6cba230`.
 - **Method:**
   - Phase 1 was read-only: a code review, a full-history secret scan, and passive live requests only (normal page loads, header reads, a short list of path probes). There was no fuzzing, no load testing and no third-party scanning.

@@ -1,5 +1,7 @@
 # 14 — Homepage Experience v2, phase 3: Why Teknoify, trust, final CTA, footer
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Date: 2026-09-05. Branch: `feat/homepage-experience-v2-phase3` (from `main` at `caad282`). Status: **local prototype awaiting manual review; not pushed, no PR.**
 
 Completes the homepage after the catalog with a calmer, trust-oriented ending: discovery → understanding → confidence → action. The approved sections (hero, manifesto, journey, audience, catalog), navigation, logo, field architecture and favicon system are untouched. New: `css/01-foundation/closing.css`, `js/experience/closing.js` (one IntersectionObserver that adds `.is-in` once per `[data-reveal]`; skipped under reduced motion).

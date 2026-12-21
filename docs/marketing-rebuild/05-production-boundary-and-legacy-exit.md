@@ -1,5 +1,7 @@
 # 05 — Production Boundary, Deployment Safety & Legacy Application Exit (Phase A.2)
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Date: 2026-09-05. Branch: `chore/marketing-rebuild-audit` (continues from Phase A commit `2081ceb`; production baseline `24f3044`).
 Evidence labels: **CONFIRMED** / **LIKELY** / **UNVERIFIED**, applied strictly. Where this document corrects Phase A, the correction is stated explicitly.
 

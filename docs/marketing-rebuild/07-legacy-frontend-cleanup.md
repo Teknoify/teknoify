@@ -1,5 +1,7 @@
 # 07 — Legacy Frontend & Authentication Cleanup (Phase B0)
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Date: 2026-09-05. Branch: `refactor/remove-legacy-marketing-app` (from `main` at `1854521`, the merged Phase A boundary). Ownership decision applied: `docs/decisions/ADR-0002-marketing-platform-ownership.md`.
 
 Purpose: remove the legacy authenticated application frontend from the marketing repository so the visual redesign starts on an auth-free surface. This record is deliberately short; the full inventory of what existed is in docs 01–02, and Git history (`24f3044`) is the archive.

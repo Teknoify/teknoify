@@ -1,5 +1,7 @@
 # 01 — Repository & Production Audit (Phase A)
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Audit date: 2026-09-04. Audited commit: `24f3044` (`main`, aligned with `origin/main`).
 Audit branch: `chore/marketing-rebuild-audit`.
 

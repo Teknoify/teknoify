@@ -1,5 +1,7 @@
 # Phase 4J: Route Bridge Loading Plan
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 ## Title and purpose
 
 Phase 4J is a documentation-only loading plan for introducing the route global bridge created in Phase 4I. It records the current public HTML script-loading shape before any page adds:

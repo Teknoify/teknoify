@@ -1,5 +1,7 @@
 # 03 — Marketing Architecture & Design Foundation Proposal
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 This proposal is grounded in what the repository proves the product is today (doc 01 §6–§7) and in the ownership boundary (doc 02 §1). It does not invent products. Where a surface depends on an unresolved question, the question ID from doc 02 §5 is cited.
 
 ---
