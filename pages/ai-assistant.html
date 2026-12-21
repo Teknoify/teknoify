@@ -238,51 +238,7 @@
 <script src="../js/script.js?v=icons-1" defer></script>
 <script type="module" src="../js/experience/shell.js?v=p01-2"></script>
 
-<script>
-   
-    let counterStarted = false;
-
-    // Sayaç Fonksiyonu
-    function animateCounter(id, start, end, duration) {
-        const obj = document.getElementById(id);
-        if(!obj) return;
-        let startTime = null;
-        
-        function step(timestamp) {
-            if (!startTime) startTime = timestamp;
-            const progress = Math.min((timestamp - startTime) / duration, 1);
-            const currentVal = Math.floor(progress * (end - start) + start);
-            obj.textContent = currentVal;
-            if (progress < 1) window.requestAnimationFrame(step);
-        }
-        window.requestAnimationFrame(step);
-    }
-   
-    // Scroll Observer
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.5 
-    };
-
-    const observer = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.id;
-
-                // Memnuniyet Sayacı (%0 -> %98)
-                if (id === 'card-satisfaction' && !counterStarted) {
-                    animateCounter('counter-sat', 0, 98, 2000);
-                    counterStarted = true;
-                }
-            }
-        });
-    }, observerOptions);
-
-    const cardSat = document.getElementById('card-satisfaction');
-    if (cardSat) observer.observe(cardSat);
-
-</script>
+<script src="../js/ai-assistant.js?v=csp-1" defer></script>
 <!-- shell:consent -->
 <script src="/js/cookies.js?v=icons-1" data-privacy-title="Gizlilik Sözleşmesi" defer></script>
 <!-- /shell:consent -->
