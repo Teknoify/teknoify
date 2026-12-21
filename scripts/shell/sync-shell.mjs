@@ -20,6 +20,9 @@
  *                                                       has no analytics and carries none)
  *   <!-- shell:cookie-link --> ... <!-- /shell:cookie-link -->  the footer's "Çerez tercihleri" entry, for pages
  *                                                       that keep their own footer (the canonical footer has it)
+ *   <!-- shell:skip -->   ... <!-- /shell:skip -->     the "İçeriğe geç" skip link to <main id="main"> (every marketing page)
+ *   <!-- shell:social --> ... <!-- /shell:social -->   Open Graph / Twitter tags, built from the page's own <title>,
+ *                                                       meta description and canonical link (every marketing page)
  *
  * The demo deploys from demo/ alone (demo/netlify.toml, Package directory "demo"), so it cannot reach
  * css/ or js/ of the marketing root. Its copies are GENERATED here from the canonical sources:
@@ -73,6 +76,30 @@ const consentMarkup = (privacyTitle) => `<script src="/js/cookies.js?v=icons-1" 
 const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** reopens the consent banner (js/cookies.js listens for [data-cookie-preferences]); a list item in every footer's legal list */
 const COOKIE_LINK = '<li><a href="#cerez-tercihleri" role="button" data-cookie-preferences>Çerez tercihleri</a></li>';
+
+/** first focusable element of every marketing page; .skip-link (css/01-foundation/header.css) is off-screen until focused */
+const SKIP_LINK = '<a class="skip-link" href="#main">İçeriğe geç</a>';
+
+/** Open Graph / Twitter tags from the page's own head, so they cannot drift from <title>, description and canonical */
+function renderSocial(html, file) {
+    const title = html.match(/<title>([^<]+)<\/title>/);
+    const desc = html.match(/<meta name="description" content="([^"]+)"/);
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
+    if (!title || !desc) throw new Error(`${file}: shell:social needs a <title> and a meta description`);
+    const t = title[1].trim(), d = desc[1].trim();
+    return [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Teknoify">',
+        '<meta property="og:locale" content="tr_TR">',
+        `<meta property="og:title" content="${t}">`,
+        `<meta property="og:description" content="${d}">`,
+        ...(canonical ? [`<meta property="og:url" content="${canonical[1]}">`] : []),
+        '<!-- TODO(og:image): needs a 1200x630 share image; then add og:image + og:image:alt and use twitter:card summary_large_image -->',
+        '<meta name="twitter:card" content="summary">',
+        `<meta name="twitter:title" content="${t}">`,
+        `<meta name="twitter:description" content="${d}">`,
+    ].join('\n');
+}
 
 const FIELD_MARKUP = `<canvas class="field" data-field data-field-mode="hero" aria-hidden="true"></canvas>
 <div class="field-veil" aria-hidden="true"></div>`;
@@ -163,6 +190,10 @@ async function main() {
     for (const page of pages) {
         const current = await read(page.file);
         let next = normalize(current);
+        if (page.consent !== false) {
+            next = stamp(next, 'skip', SKIP_LINK);
+            next = stamp(next, 'social', renderSocial(next, page.file));
+        }
         if (page.header !== false) next = stamp(next, 'header', renderHeader(template, page));
         if (page.field) next = stamp(next, 'field', FIELD_MARKUP);
         next = stamp(next, 'footer', renderFooter(footer, page, privacyTitle), true);   // opt-in: canonical Araçlar pages carry the markers

@@ -721,6 +721,7 @@ function isHttpsUrl(value) {
                     fill: item.color,
                     class: "investment-chart-point",
                     tabindex: "0",
+                    role: "img",   // A-02: a focusable, named data point (aria-label is not allowed on a role-less <circle>)
                     "aria-label": `${item.name} ${pointData.period}: ${options.formatTooltipValue(pointData.value)}`
                 });
                 const tooltipContent = createTooltipContent(item, pointData, options);
@@ -732,6 +733,7 @@ function isHttpsUrl(value) {
                 if (options.showAllPointLabels) {
                     const label = renderAllPointLabel(svg, point, pointData.value, chartConfig, options.formatEndpointValue);
                     label.setAttribute("tabindex", "0");
+                    label.setAttribute("role", "img");
                     label.setAttribute("aria-label", `${item.name} ${pointData.period}: ${options.formatTooltipValue(pointData.value)}`);
                     bindTooltipTrigger(label, tooltip, tooltipController, tooltipContent, point, chartConfig);
                 }
@@ -741,6 +743,7 @@ function isHttpsUrl(value) {
 
                     if (label) {
                         label.setAttribute("tabindex", "0");
+                        label.setAttribute("role", "img");
                         label.setAttribute("aria-label", `${item.name} ${pointData.period}: ${options.formatTooltipValue(pointData.value)}`);
                         bindTooltipTrigger(label, tooltip, tooltipController, tooltipContent, point, chartConfig);
                     }
@@ -3196,6 +3199,7 @@ function isHttpsUrl(value) {
             state.isOpen = true;
             chatbot.classList.add("is-open");
             panel.setAttribute("aria-hidden", "false");
+            panel.inert = false;   // A-02: the closed panel stays out of the tab order (aria-hidden-focus)
             toggle.setAttribute("aria-expanded", "true");
             toggle.setAttribute("aria-label", "Yatırım asistanını kapat");
             window.setTimeout(focusInput, 80);
@@ -3205,6 +3209,7 @@ function isHttpsUrl(value) {
             state.isOpen = false;
             chatbot.classList.remove("is-open");
             panel.setAttribute("aria-hidden", "true");
+            panel.inert = true;
             toggle.setAttribute("aria-expanded", "false");
             toggle.setAttribute("aria-label", "Yatırım asistanını aç");
         }
