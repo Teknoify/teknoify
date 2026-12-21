@@ -356,7 +356,6 @@ function logEvdsCandidateDiagnostics(failure) {
     console.log(`Result: ${failure.result}, trying next candidate...`);
 }
 
-```js
 async function fetchEvdsCandidate({ apiKey, candidate }) {
     let response;
 
@@ -437,7 +436,6 @@ async function fetchEvdsCandidate({ apiKey, candidate }) {
         }
     };
 }
-```
 
 
 async function fetchUsdTryRates({ apiKey, startDate, endDate }) {
