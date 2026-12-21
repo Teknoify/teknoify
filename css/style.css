@@ -19,7 +19,7 @@
 @import url("./04-objects/layout.css") layer(legacy);
 @import url("./05-components/contact-modal.css?v=bundle-1") layer(legacy);
 
-@import url("./01-foundation/typography.css") layer(foundation);
+@import url("./01-foundation/typography.css?v=footer-h2-1") layer(foundation);
 @import url("./01-foundation/layout.css") layer(foundation);
 @import url("./01-foundation/surfaces.css") layer(foundation);
 @import url("./01-foundation/actions.css") layer(foundation);

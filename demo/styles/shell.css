@@ -634,6 +634,8 @@ h1, .t-h1 { font-size: var(--text-h1); line-height: var(--leading-tight); letter
 h2, .t-h2 { font-size: var(--text-h2); line-height: var(--leading-snug); letter-spacing: var(--tracking-heading); }
 h3, .t-h3 { font-size: var(--text-h3); line-height: var(--leading-snug); letter-spacing: var(--tracking-heading); }
 h4 { font-size: var(--text-body-lg); line-height: var(--leading-snug); font-weight: var(--weight-semibold); }
+/* legacy footers: the column headings are h2 (no level gap after the page's h1/h2) but keep the h4 look exactly */
+.footer-col h2 { font-size: var(--text-body-lg); line-height: var(--leading-snug); font-weight: var(--weight-semibold); letter-spacing: inherit; }
 
 p { max-width: var(--container-prose); }
 .t-lead { font-size: var(--text-body-lg); line-height: var(--leading-relaxed); color: var(--color-fg-secondary); }
@@ -1564,7 +1566,9 @@ html.type-b { --font-display: 'Host Grotesk', 'Inter Tight', system-ui, sans-ser
 .catalog__text { margin: var(--space-2) 0 0; color: var(--color-fg-secondary); font-size: var(--text-small); line-height: 1.5; max-width: 44ch; }
 .catalog__index { margin-top: auto; padding-top: var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .catalog__index button { font: inherit; font-size: var(--text-small); color: var(--color-fg-tertiary); background: none; border: 0; padding: 0.15rem 0; line-height: 1.35; border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-3); transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out), padding var(--duration-base) var(--ease-out); }
-/* hit area: an invisible ::after centred on the button makes the target at least 24x24 CSS px (WCAG 2.5.8) with no visual change */
+/* hit area (WCAG 2.5.8): an invisible ::after, centred, at least 24 CSS px tall and wide, with no visual change. The rows sit at a
+   23.7 px pitch with no gap, so neighbouring hit areas meet (the later button takes the shared 0.3 px); a strictly separate
+   24x24 per row would need a ~2 px taller list. */
 .catalog__index button { position: relative; }
 .catalog__index button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 24px); min-width: 24px; transform: translateY(-50%); }
 .catalog__index button::before { content: attr(data-n); font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: 0.06em; color: var(--color-fg-tertiary); }
