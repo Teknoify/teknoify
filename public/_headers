@@ -17,14 +17,19 @@
   Cross-Origin-Resource-Policy: same-site
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://api.teknoify.com https://www.google.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
 
-# Self-hosted fonts carry a content hash in their file name: cache them for a year (P-04).
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-
-# Icons and brand images change rarely and carry no version stamp: cache for a day, then revalidate in the
-# background for up to a week. CSS/JS stay at max-age=0 until filenames are content-hashed (see
-# docs/audits/2026-12-marketing-site-audit.md, finding P-07).
-/images/*
+# CSS, JS, web fonts and the icon sprite are emitted with content-hashed names (P-07); the build appends one
+# "Cache-Control: public, max-age=31536000, immutable" rule per hashed file to this file in dist/. Each path must
+# match exactly one Cache-Control rule (Netlify combines duplicates), which verify.mjs enforces, so the image rule
+# below lists the unhashed images explicitly instead of /images/*. HTML keeps Netlify's max-age=0, must-revalidate.
+# Brand images and favicons change rarely and carry no hash: cache for a day, then revalidate in the background
+# for up to a week. A new file directly under images/ needs its own line here.
+/images/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/images/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/images/favicon-32.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/images/favicon.svg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon.ico
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
