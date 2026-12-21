@@ -269,6 +269,19 @@ for (const rel of files.filter((f) => /\.html?$/i.test(f))) {
     }
 }
 
+/* 7d. share images: an og:image / twitter:image on this site's origin must be a file in the artifact (absolute URLs are not
+       followed by the crawler, so a missing staticFiles entry would ship pages that point at a 404). */
+let shareImageRefs = 0;
+for (const rel of files.filter((f) => /\.html?$/i.test(f))) {
+    const html = await fs.readFile(path.join(DIR, rel), 'utf8');
+    for (const m of html.matchAll(/<meta\s+(?:property|name)=["'](?:og:image|twitter:image)["']\s+content=["']([^"']+)["']/gi)) {
+        if (!m[1].startsWith(manifest.siteOrigin + '/')) continue;
+        shareImageRefs++;
+        const target = decodeURIComponent(new URL(m[1]).pathname.slice(1));
+        if (!fileSet.has(target)) fail(`${rel}: share image ${m[1]} is not in the artifact (add it to manifest staticFiles)`);
+    }
+}
+
 /* 7b. CSS bundles (P-05): one file, no @import left, @layer order statement first and equal to the manifest,
        every top-level block in a declared layer, in non-decreasing layer order. */
 const bundleNotes = [];
@@ -306,6 +319,7 @@ if (bundleNotes.length) console.log(`  ✓ css bundle layer order: ${bundleNotes
 if (cspNote) console.log(`  ✓ ${cspNote}`);
 console.log(`  ✓ ${hashNote}`);
 if (preloadCount) console.log(`  ✓ modulepreload: ${preloadCount} hints, each the exact URL a module on its page imports`);
+if (shareImageRefs) console.log(`  ✓ share images: ${shareImageRefs} og:image/twitter:image references, all in the artifact`);
 console.log('  ✓ no forbidden paths, extensions, basenames or content markers');
 console.log('  ✓ every file is under an allowed root or comes from the overlay');
 console.log('  ✓ required files present; robots/sitemap/_redirects/_headers consistent with the artifact');

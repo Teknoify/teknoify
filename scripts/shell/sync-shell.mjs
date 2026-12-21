@@ -80,6 +80,9 @@ const COOKIE_LINK = '<li><a href="#cerez-tercihleri" role="button" data-cookie-p
 /** first focusable element of every marketing page; .skip-link (css/01-foundation/header.css) is off-screen until focused */
 const SKIP_LINK = '<a class="skip-link" href="#main">İçeriğe geç</a>';
 
+/** the share image of every marketing page: images/og-default.png, 1200x630, served by its own _headers rule */
+const OG_IMAGE = { url: 'https://teknoify.com/images/og-default.png', width: 1200, height: 630, alt: 'Teknoify: Geleceğin iş gücünü bugün inşa edin.' };
+
 /** Open Graph / Twitter tags from the page's own head, so they cannot drift from <title>, description and canonical */
 function renderSocial(html, file) {
     const title = html.match(/<title>([^<]+)<\/title>/);
@@ -94,10 +97,16 @@ function renderSocial(html, file) {
         `<meta property="og:title" content="${t}">`,
         `<meta property="og:description" content="${d}">`,
         ...(canonical ? [`<meta property="og:url" content="${canonical[1]}">`] : []),
-        '<!-- TODO(og:image): needs a 1200x630 share image; then add og:image + og:image:alt and use twitter:card summary_large_image -->',
-        '<meta name="twitter:card" content="summary">',
+        `<meta property="og:image" content="${OG_IMAGE.url}">`,
+        '<meta property="og:image:type" content="image/png">',
+        `<meta property="og:image:width" content="${OG_IMAGE.width}">`,
+        `<meta property="og:image:height" content="${OG_IMAGE.height}">`,
+        `<meta property="og:image:alt" content="${OG_IMAGE.alt}">`,
+        '<meta name="twitter:card" content="summary_large_image">',
         `<meta name="twitter:title" content="${t}">`,
         `<meta name="twitter:description" content="${d}">`,
+        `<meta name="twitter:image" content="${OG_IMAGE.url}">`,
+        `<meta name="twitter:image:alt" content="${OG_IMAGE.alt}">`,
     ].join('\n');
 }
 
