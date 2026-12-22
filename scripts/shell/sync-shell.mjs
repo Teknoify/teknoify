@@ -28,6 +28,9 @@
  * css/ or js/ of the marketing root. Its copies are GENERATED here from the canonical sources:
  *   demo/styles/shell.css        = css/style.css with every @import inlined into its cascade layer
  *   demo/scripts/shell/*.js      = js/experience/{scroll,field,shell}.js verbatim
+ *   demo/styles/fonts.css        = css/fonts.css
+ *   demo/fonts/*                 = the font files css/fonts.css names, plus their licences (on teknoify.com/demo/ the
+ *                                  same /fonts/... URLs are answered by the marketing site's own fonts/ folder)
  * Never edit those copies by hand; edit the canonical files and re-run this script.
  */
 import fs from 'node:fs/promises';
@@ -185,6 +188,12 @@ async function generatedDemoFiles() {
         const body = normalize(await read(`js/experience/${name}`));
         files.set(`demo/scripts/shell/${name}`, `/* GENERATED copy of js/experience/${name} (scripts/shell/sync-shell.mjs). Do not edit here. */\n${body}`);
     }
+    const fonts = normalize(await read('css/fonts.css'));
+    files.set('demo/styles/fonts.css', `/* GENERATED copy of css/fonts.css (scripts/shell/sync-shell.mjs). Do not edit here. */\n${fonts}`);
+    const named = [...fonts.matchAll(/url\('\/fonts\/([^']+)'\)/g)].map((m) => m[1]);
+    const licences = (await fs.readdir(path.join(ROOT, 'fonts'))).filter((f) => f.endsWith('-OFL.txt'));
+    if (!named.length || !licences.length) throw new Error('css/fonts.css names no /fonts/ file, or fonts/ has no licence');
+    for (const name of new Set([...named, ...licences])) files.set(`demo/fonts/${name}`, await fs.readFile(path.join(ROOT, 'fonts', name)));
     return files;
 }
 
@@ -195,6 +204,7 @@ async function main() {
     const privacyTitle = await readPrivacyTitle();
     const drift = [];
     const writes = [];
+    const leftovers = [];
     const pages = [HOME_PAGE, ...MARKETING_PAGES, SUBSCRIPTION_PAGE, DEMO_PAGE];
     for (const page of pages) {
         const current = await read(page.file);
@@ -210,10 +220,17 @@ async function main() {
         if (page.consent !== false) next = stamp(next, 'consent', consentMarkup(privacyTitle));
         if (next !== normalize(current)) { drift.push(page.file); writes.push([page.file, next]); }
     }
-    for (const [rel, content] of await generatedDemoFiles()) {
-        let current = null;
-        try { current = normalize(await read(rel)); } catch { current = null; }
-        if (current !== content) { drift.push(rel); writes.push([rel, content]); }
+    const demoFiles = await generatedDemoFiles();
+    for (const [rel, content] of demoFiles) {
+        let same = false;
+        try {
+            same = Buffer.isBuffer(content) ? content.equals(await fs.readFile(path.join(ROOT, rel))) : normalize(await read(rel)) === content;
+        } catch { /* missing */ }
+        if (!same) { drift.push(rel); writes.push([rel, content]); }
+    }
+    // a renamed font would otherwise leave its old copy behind
+    for (const name of await fs.readdir(path.join(ROOT, 'demo/fonts')).catch(() => [])) {
+        if (!demoFiles.has(`demo/fonts/${name}`)) { drift.push(`demo/fonts/${name} (left over)`); leftovers.push(`demo/fonts/${name}`); }
     }
     if (CHECK) {
         if (drift.length) { console.error('shell out of sync:\n  ' + drift.join('\n  ') + '\nrun: node scripts/shell/sync-shell.mjs'); process.exit(1); }
@@ -224,7 +241,8 @@ async function main() {
         await fs.mkdir(path.dirname(path.join(ROOT, rel)), { recursive: true });
         await fs.writeFile(path.join(ROOT, rel), content, 'utf8');
     }
-    console.log(writes.length ? `shell written:\n  ${writes.map(([r]) => r).join('\n  ')}` : 'shell already in sync');
+    for (const rel of leftovers) await fs.rm(path.join(ROOT, rel));
+    console.log(drift.length ? `shell written:\n  ${drift.join('\n  ')}` : 'shell already in sync');
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

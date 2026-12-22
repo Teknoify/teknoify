@@ -24,6 +24,12 @@
     Permissions-Policy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
     Cross-Origin-Opener-Policy = "same-origin"
 
+# Font file names carry a content hash, so they never change under the same URL.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Repository notes are not part of the demo (S-16 in docs/audits/2026-12-marketing-site-audit.md).
 [[redirects]]
   from = "/README.md"
