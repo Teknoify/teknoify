@@ -18,7 +18,19 @@
         "build:public": "node scripts/public-artifact/build.mjs",
         "verify:public": "node scripts/public-artifact/verify.mjs",
         "check:public": "npm run check:shell && npm run build:public && npm run verify:public",
-        "test:unit": "node --test \"tests/*.test.mjs\""
+        "test:unit": "node --test \"tests/*.test.mjs\"",
+        "size:check": "node scripts/public-artifact/size-budget.mjs",
+        "size:update": "node scripts/public-artifact/size-budget.mjs --update",
+        "e2e:serve": "node tests/e2e/serve.mjs",
+        "e2e:smoke": "npx --yes --package=playwright-core@1.66.1 node tests/e2e/smoke.mjs",
+        "e2e:csp": "npx --yes --package=playwright-core@1.66.1 node tests/e2e/csp-crawl.mjs",
+        "e2e:consent": "npx --yes --package=playwright-core@1.66.1 node tests/e2e/ga-consent.mjs",
+        "e2e:repeat": "npx --yes --package=playwright-core@1.66.1 node tests/e2e/repeat-view.mjs",
+        "e2e:shots": "npx --yes --package=playwright-core@1.66.1 node tests/e2e/shots.mjs",
+        "e2e:diff": "npx --yes --package=pngjs@7.0.0 --package=pixelmatch@5.3.0 node tests/e2e/pixel-diff.mjs",
+        "e2e:selftest": "npx --yes --package=playwright-core@1.66.1 --package=pngjs@7.0.0 --package=pixelmatch@5.3.0 node tests/e2e/selftest.mjs",
+        "monitor:links": "node tests/monitoring/links.mjs",
+        "monitor:health": "node tests/monitoring/health.mjs"
     },
     "devDependencies": {
         "@teknoify/css-brace-check": "file:tools/css-brace-check",

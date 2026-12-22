@@ -1,0 +1,50 @@
+name: Production check (weekly)
+
+# Passive checks of https://teknoify.com: page loads only, no form is submitted. The browser cannot resolve
+# the analytics hosts (tests/e2e/lib/browser.mjs), so these visits never appear in Google Analytics.
+# When it fails, GitHub e-mails whoever last changed the schedule. See tests/e2e/README.md.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC (08:17 in Turkey)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: production-weekly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Smoke check
+            script: e2e:smoke
+          - name: CSP crawl
+            script: e2e:csp
+          - name: Broken links
+            script: monitor:links
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+
+      # The runner image ships Google Chrome, so no browser is downloaded.
+      - name: Run against production
+        run: npm run "$SCRIPT" -- https://teknoify.com
+        env:
+          SCRIPT: ${{ matrix.script }}
