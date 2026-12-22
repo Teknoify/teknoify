@@ -75,7 +75,7 @@ const DEMO_PAGE = { file: 'demo/index.html', origin: 'demo', active: null, field
 
 /** consent banner + consent-gated Google Analytics (js/cookies.js); root-relative so every page resolves it.
  *  data-privacy-title carries the privacy page's title to the banner's privacy link (no inline script, CSP-safe). */
-const consentMarkup = (privacyTitle) => `<script src="/js/cookies.js?v=icons-1" data-privacy-title="${escapeAttr(privacyTitle)}" defer></script>`;
+const consentMarkup = (privacyTitle) => `<script src="/js/cookies.js?v=cta-1" data-privacy-title="${escapeAttr(privacyTitle)}" defer></script>`;
 const escapeAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** reopens the consent banner (js/cookies.js listens for [data-cookie-preferences]); a list item in every footer's legal list */
 const COOKIE_LINK = '<li><a href="#cerez-tercihleri" role="button" data-cookie-preferences>Çerez tercihleri</a></li>';
