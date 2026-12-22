@@ -13,6 +13,8 @@
   # Builds dist/ from the allow-list in scripts/public-artifact/manifest.json, then verifies it.
   command = "npm run check:public"
   publish = "dist"
+  # Skips the build when nothing that reaches the site has changed (docs, tests, workflows). Any doubt builds.
+  ignore = "node scripts/netlify/should-build.mjs marketing"
 
 [build.environment]
   NODE_VERSION = "24"
