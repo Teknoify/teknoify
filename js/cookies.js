@@ -4,7 +4,8 @@
    The legacy value written by the old banner ("true", or "accepted") migrates to analytics:true; anything else
    counts as no decision. Consent Mode v2: ad_storage, ad_user_data and ad_personalization are always denied;
    analytics_storage is granted only with consent. Withdrawal ("Çerez tercihleri" in the footer, then "Reddet")
-   stops every further hit (ga-disable flag), sets analytics_storage to denied and deletes the _ga* cookies. */
+   stops every further hit (ga-disable flag), sets analytics_storage to denied and deletes the _ga* cookies.
+   With consent, clicks on the platform buttons ("Hemen başla", "Başla", "Giriş yap", …) are sent as "cta_click". */
 (function () {
     'use strict';
 
@@ -175,6 +176,34 @@
         const trigger = e.target.closest && e.target.closest('[data-cookie-preferences]');
         if (trigger) openPreferences(e, trigger);
     });
+
+    // ---- conversion: clicks on the platform buttons ----
+    /** where the button sits; null for links that are not tracked (footer, catalogue, text links) */
+    function ctaLocation(link) {
+        if (link.closest('#header')) return 'header';
+        if (link.closest('.hero-v2')) return 'hero';
+        if (link.closest('.tools-page')) return 'tool_page';
+        if (link.closest('.cta')) return 'closing_section';
+        return null;
+    }
+
+    // Listens only: it never cancels or delays the click. gtag sends with a beacon, which outlives the page. Nothing is
+    // measured, queued or remembered unless consent is on record at the moment of the click.
+    function trackCta(e) {
+        if (e.type === 'auxclick' && e.button !== 1) return;   // auxclick: only the middle button opens the link
+        const link = e.target.closest && e.target.closest('a.btn[href^="https://platform.teknoify.com"]');
+        const location = link && ctaLocation(link);
+        if (!location) return;
+        const decision = readDecision();
+        if (!decision || !decision.analytics || typeof window.gtag !== 'function') return;
+        window.gtag('event', 'cta_click', {
+            cta_label: link.textContent.trim().replace(/\s+/g, ' '),
+            cta_location: location,
+            transport_type: 'beacon'
+        });
+    }
+    document.addEventListener('click', trackCta);
+    document.addEventListener('auxclick', trackCta);
 
     // ---- start ----
     const decision = readDecision();
