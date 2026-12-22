@@ -37,6 +37,9 @@ jobs:
       - name: Verify public artifact
         run: node scripts/public-artifact/verify.mjs
 
+      - name: Size budget (JS, CSS, fonts, per page)
+        run: node scripts/public-artifact/size-budget.mjs
+
       - name: Summarize
         run: |
           echo "### Public artifact" >> "$GITHUB_STEP_SUMMARY"

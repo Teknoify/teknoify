@@ -70,6 +70,7 @@
             "scripts/",
             "api/",
             "tools/",
+            "tests/",
             "apps/",
             "packages/auth/",
             "packages/charts/",

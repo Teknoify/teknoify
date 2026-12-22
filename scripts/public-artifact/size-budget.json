@@ -1,0 +1,28 @@
+{
+    "$comment": "Upper limits in bytes, checked by size-budget.mjs. Regenerate with: npm run size:update. demo/index.html includes room for its web fonts, which it still loads from Google (not counted) until they are self-hosted.",
+    "totals": {
+        "js": 360000,
+        "css": 526000,
+        "fonts": 192000
+    },
+    "pages": {
+        "404.html": 8000,
+        "demo/index.html": 354000,
+        "index.html": 534000,
+        "pages/ai-agent.html": 442000,
+        "pages/ai-assistant.html": 293000,
+        "pages/api.html": 439000,
+        "pages/financial-indicators.html": 466000,
+        "pages/gizlilik.html": 279000,
+        "pages/hizmet-sozlesmesi.html": 279000,
+        "pages/investment-analytics.html": 558000,
+        "pages/kullanim-sartlari.html": 279000,
+        "pages/kvkk.html": 280000,
+        "pages/rpa.html": 437000,
+        "pages/subscription.html": 346000,
+        "pages/training-consulting.html": 434000,
+        "pages/webscraping.html": 459000,
+        "product-discovery-bot/index.html": 13000,
+        "reset-password.html": 8000
+    }
+}
