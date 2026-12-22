@@ -1,5 +1,7 @@
 # Auth and Configuration Centralization Plan
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 ## 1. Title and purpose
 
 This document is the **Phase 4A** design plan for centralizing Teknoify authentication, Firebase setup, App Check setup, role access, dashboard configuration, route constants, entitlement helpers, and shared app configuration.

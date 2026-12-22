@@ -1,5 +1,7 @@
 # 06 — Deployment Cutover Verification & Production Ownership Lock (Phase A.3)
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Date: 2026-09-05. Branch: `chore/marketing-rebuild-audit`. Builds on doc 05 (Phase A.2). Evidence labels: **CONFIRMED** / **LIKELY** / **UNVERIFIED**, applied strictly. Nothing was merged, pushed, or deployed; no Netlify, Firebase, GitHub or DNS setting was changed.
 
 > **Update, same day.** Sections 1–13 were written before the Netlify and GitHub UIs were read. The owner then supplied the verified settings; **§14–§20 below incorporate them and supersede §2, §4, §8, §11, §12 and §13 wherever they differ.** In particular: the demo site does **not** use `demo/` as its base directory; both sites use base `/`, and the demo site differs only by publish directory `demo`.

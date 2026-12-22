@@ -1,5 +1,7 @@
 # 02 — Rebuild Boundaries, Classification, Legacy Removal Map, Risk Register
 
+> **Note (2026-12-22):** the contact form, its script (`ContactSystem`) and every use of `api.teknoify.com` have since been removed from the site (#325, #355, #362, #363). Mentions of them below describe the state when this document was written.
+
 Companion to `01-repository-production-audit.md`. Same evidence labels (CONFIRMED / LIKELY / UNVERIFIED). Nothing in this document is executed in Phase A; it is the input for cleanup and rebuild phases.
 
 > **Phase A.2 update (2026-09-05).** Unknowns U5 (Render link: CONFIRMED linked, auto-deploys every `main` commit) and U11 (branch protection: CONFIRMED none) are resolved; U1 and U2 are partially resolved (two Netlify sites, previews on, `demo.teknoify.com` publishes `demo/` and is unstyled); new unknowns U13/U14 concern the second Netlify site and UI build settings. The public-artifact boundary, URL matrix, and exit classification now live in `05-production-boundary-and-legacy-exit.md`, which supersedes §3–§4 below where they differ.

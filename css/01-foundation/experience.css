@@ -23,5 +23,5 @@
 /* the legacy shell clipped overflow, which breaks sticky sections; the field replaces its painted backgrounds */
 .home-v2 .home-page-shell { overflow: visible; }
 .home-v2 .home-page-shell::before, .home-v2 .home-page-shell::after { display: none; }
-/* the legacy contact form is wider than small viewports; keep it from widening the document until its own redesign */
+/* no page uses this section any more; the rule is kept only until the legacy styles are retired */
 .home-v2 .contact-section--isolated { overflow-x: hidden; }

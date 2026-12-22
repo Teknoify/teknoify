@@ -1,6 +1,5 @@
 /* Legacy globals still in use: the bare .footer fallback, the ≤968px header/hero rules, the scrollbar and
- * selection colours. The contact-section, contact-form and custom-select rules were removed (P-08): no page
- * renders a contact form any more (js/script.js only wires one up when .contact-form / [data-custom-select] exist). */
+ * selection colours. The contact form is gone (#325, #363) and so are its rules (P-08). */
 .footer {
   border-top: 1px solid var(--border-light);
   padding: 2rem 0;
