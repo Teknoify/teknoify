@@ -10,6 +10,8 @@
 # Behaviour pinned here is exactly today's: publish the demo/ folder as-is, no build step.
 [build]
   publish = "demo"
+  # Skips the deploy unless a file in demo/ changed. Runs in the base directory, the repository root. Any doubt builds.
+  ignore = "node scripts/netlify/should-build.mjs demo"
 
 # Baseline security headers (the demo site had none; see docs/audits/2026-12-marketing-site-audit.md, S-08).
 # Header-only change: the page needs no framing, sensors or cross-origin windows.
