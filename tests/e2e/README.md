@@ -40,6 +40,11 @@ from both builds (`PAGES=/pages/financial-indicators`) and see whether the state
 **Analytics:** these browsers cannot resolve the Google Analytics hosts (`lib/browser.mjs`), so no run ever adds a
 visit to the statistics. Keep using `launch()` and `visitor()` in new scripts.
 
+**Retries:** `e2e:smoke`, `e2e:csp` and `monitor:links` try a page load or request again, at most twice, only after a
+timeout or a network error (`lib/retry.mjs` has the list). A wrong status, CSP violation, console error, exception, failed
+expectation or broken link is final the first time, even if the same load also timed out. A file *inside* a page that fails
+on the network is a fault too, unless the page load itself failed. Every retry is printed and listed in the job summary.
+
 ## Automatic runs
 
 - **`production-weekly.yml`** (Mondays, or by hand): smoke check, CSP crawl and broken links on teknoify.com.

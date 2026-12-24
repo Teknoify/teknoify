@@ -2,6 +2,7 @@ name: Production check (weekly)
 
 # Passive checks of https://teknoify.com: page loads only, no form is submitted. The browser cannot resolve
 # the analytics hosts (tests/e2e/lib/browser.mjs), so these visits never appear in Google Analytics.
+# Only a timeout or network error is retried (at most twice), and each retry is listed in the job summary.
 # When it fails, GitHub e-mails whoever last changed the schedule. See tests/e2e/README.md.
 
 on:

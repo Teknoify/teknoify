@@ -3,6 +3,7 @@
 // Usage: npm run build:public && npm run e2e:selftest
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import http from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -38,6 +39,24 @@ async function site(name, mutate = () => {}) {
     servers.push(child);
     await new Promise((resolve) => child.stdout.once('data', resolve));
     return { dir, origin: `http://localhost:${port}` };
+}
+/**
+ * A proxy in front of `target` that lets `fault(req, res, n)` answer the n-th page request (from 1) instead; everything
+ * else, and every page request for which it returns false, passes through unchanged. /never-answers does what it says.
+ */
+async function faulty(target, fault) {
+    let n = 0;
+    const server = http.createServer((req, res) => {
+        if (req.headers['sec-fetch-dest'] === 'document' && fault(req, res, ++n) !== false) return;
+        if (req.url === '/never-answers') return;
+        http.get(target + req.url, { headers: { ...req.headers, host: new URL(target).host } }, (up) => {
+            res.writeHead(up.statusCode, up.headers);
+            up.pipe(res);
+        }).on('error', () => res.destroy());
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    servers.push({ kill: () => { server.closeAllConnections(); server.close(); } });
+    return { origin: `http://localhost:${server.address().port}` };
 }
 const edit = (dir, file, from, to) => {
     const f = path.join(dir, file);
@@ -86,6 +105,43 @@ try {
             const r = await e2e('csp-crawl', s.origin, { PAGES: '/pages/kvkk,/pages/rpa' });
             await fails('CSP crawl, an inline script', r, /\/pages\/kvkk .*CSP enforce script-src-elem inline/);
             await fails('CSP crawl, a missing file', r, /\/pages\/rpa .*request: 404/);
+        },
+        // Retries: only the network is forgiven, and never silently. Each fault below happens once; the next load is clean.
+        async () => {
+            const kvkk = readFileSync(path.join(good.dir, 'pages/kvkk.html'), 'utf8');
+            const csp = /content-security-policy: (.*)/i.exec(readFileSync(path.join(good.dir, '_headers'), 'utf8'))[1].replace(/;?\s*upgrade-insecure-requests/, '');
+            const page = (extra) => (req, res, n) => {
+                if (n > 1) return false;
+                res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp });
+                res.end(kvkk.replace('</body>', `${extra}</body>`));
+            };
+            const hang = () => {};
+            const crawl = async (name, fault) => {
+                const s = await faulty(good.origin, fault);
+                const file = path.join(work, `summary-${name}.md`);
+                const env = { PAGES: '/pages/kvkk', E2E_CONCURRENCY: '1', E2E_LOAD_TIMEOUT: '8000', E2E_RETRY_DELAY: '100', GITHUB_STEP_SUMMARY: file };
+                const r = await e2e('csp-crawl', s.origin, env);
+                return { ...r, retries: (r.output.match(/↻ retry/g) || []).length, summary: readFileSync(file, 'utf8') };
+            };
+            const once = (fault) => (req, res, n) => (n > 1 ? false : fault(req, res));
+            const recovers = (r, reason) => r.code === 0 && r.retries === 1 && reason.test(r.output) && r.summary.includes('| 1 of 2 |') && reason.test(r.summary) && /passed; 1 retry\./.test(r.summary);
+            const final = (r, message) => r.code === 1 && r.retries === 0 && message.test(r.output) && /failed, .*; no retries\./.test(r.summary);
+
+            let r = await crawl('timeout', once(hang));
+            report('retry:  a load that times out once passes and is in the job summary', recovers(r, /Timeout 8000ms exceeded/), r.output + r.summary);
+            r = await crawl('empty', once((req, res) => res.destroy()));
+            report('retry:  a dropped connection passes and is in the job summary', recovers(r, /net::ERR_(EMPTY_RESPONSE|CONNECTION_(RESET|CLOSED))/), r.output + r.summary);
+            r = await crawl('down', (req, res) => res.destroy());
+            report('fails:  a page that stays unreachable, after exactly 2 retries per load', r.code === 1 && r.retries === 16 && /8 problem\(s\)/.test(r.output) && /\(attempt 3\)/.test(r.output), r.output);
+            r = await crawl('status', once((req, res) => res.writeHead(500, { 'content-type': 'text/html' }).end('no')));
+            report('fails:  a status 500 that happens once, no retry', final(r, /HTTP 500/), r.output + r.summary);
+            r = await crawl('csp-once', page('<script>window.x = 1</script>'));
+            report('fails:  a CSP violation that happens once, no retry', final(r, /CSP enforce script-src-elem inline/), r.output + r.summary);
+            // The image keeps the load event away: this load breaks the CSP and times out, and must not be retried.
+            r = await crawl('csp-timeout', page('<script>window.x = 1</script><img src="/never-answers" alt="">'));
+            report('fails:  a CSP violation on a load that also times out, no retry', final(r, /CSP enforce script-src-elem inline/) && /Timeout 8000ms exceeded\. \(attempt 1\)/.test(r.output), r.output + r.summary);
+            r = await crawl('console-once', page('<img src="/none-once.png" alt="">'));
+            report('fails:  a console error that happens once, no retry', final(r, /console: Failed to load resource: .*404/), r.output + r.summary);
         },
         async () => {
             const s = await site('consent', (d) => edit(d, hashedName(d, 'js', 'cookies'), 'analytics: analytics === true', 'analytics: true'));

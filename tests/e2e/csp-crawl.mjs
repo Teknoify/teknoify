@@ -1,10 +1,13 @@
 // CSP crawl: every page × {desktop, touch} × consent {accept, reject} × winter {on, off}, scrolled top to bottom.
 // Fails on any CSP violation, console error, exception, failed request, non-200 page or missing enforced CSP header.
+// A load that fails on the network is retried (lib/retry.mjs); none of the faults above is.
 // Usage: npm run e2e:csp -- <origin>      Env: PAGES=/,/pages/kvkk  E2E_CONCURRENCY=4
-import { launch, visitor, watch, pool, originArg, finish } from './lib/browser.mjs';
+import { launch, visitor, pool, originArg, finish } from './lib/browser.mjs';
+import { openPage, startSummary, endSummary } from './lib/retry.mjs';
 import { PAGES } from './lib/pages.mjs';
 
 const origin = originArg();
+startSummary('CSP crawl');
 const browser = await launch();
 const problems = [];
 let hitsAfterReject = 0;
@@ -17,11 +20,9 @@ let loads = 0;
 
 async function load(ctx, v, path) {
     loads++;
-    const page = await ctx.newPage();
-    const errors = watch(page);
     const label = `${path} [${v.touch ? 'touch' : 'desktop'}, consent ${v.consent}, winter ${v.winter}]`;
-    try {
-        const res = await page.goto(`${origin}${path}?winter=${v.winter}`, { waitUntil: 'load', timeout: 60000 });
+    const { page, errors, res } = await openPage(ctx, `${origin}${path}?winter=${v.winter}`, label);
+    if (res) try {
         if (res.status() !== 200) problems.push(`${label}: HTTP ${res.status()}`);
         if (!res.headers()['content-security-policy']) problems.push(`${label}: no enforced Content-Security-Policy header`);
         if (v.winter === 'on' && path === '/') await page.waitForFunction(() => document.documentElement.classList.contains('winter-on'), null, { timeout: 10000 }).catch(() => {});
@@ -53,3 +54,4 @@ await pool(variants.map((v) => async () => {
 await browser.close();
 if (hitsAfterReject) problems.push(`${hitsAfterReject} analytics hit(s) attempted although consent was rejected`);
 finish('CSP crawl', problems, `${loads} page loads, 0 violations, 0 errors`);
+endSummary(problems);
