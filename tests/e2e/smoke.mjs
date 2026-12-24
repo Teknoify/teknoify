@@ -1,9 +1,12 @@
 // Functional smoke check of the public site: does each interactive part still do its job, on every page?
+// A page load that fails on the network is retried (lib/retry.mjs); a failed expectation or a page error is not.
 // Usage: npm run e2e:smoke -- <origin>
-import { launch, visitor, watch, pool, originArg, finish } from './lib/browser.mjs';
+import { launch, visitor, pool, originArg, finish } from './lib/browser.mjs';
+import { openPage, startSummary, endSummary } from './lib/retry.mjs';
 import { PAGES } from './lib/pages.mjs';
 
 const origin = originArg();
+startSummary('Smoke check');
 const browser = await launch();
 const problems = [];
 let ran = 0;
@@ -12,10 +15,8 @@ let ran = 0;
 const check = (name, path, options, body) => async () => {
     ran++;
     const { ctx } = await visitor(browser, options);
-    const page = await ctx.newPage();
-    const errors = watch(page);
-    try {
-        const res = await page.goto(origin + path, { waitUntil: 'load', timeout: 60000 });
+    const { page, errors, res } = await openPage(ctx, origin + path, name);
+    if (res) try {
         if (res.status() !== 200) problems.push(`${name}: HTTP ${res.status()}`);
         await page.waitForTimeout(1200);
         for (const failed of await body(page)) problems.push(`${name}: ${failed}`);
@@ -167,3 +168,4 @@ for (const c of timed) await c();
 await pool(rest, Number(process.env.E2E_CONCURRENCY) || 3);
 await browser.close();
 finish('Smoke check', problems, `${ran} checks passed`);
+endSummary(problems);
