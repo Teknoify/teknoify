@@ -6,24 +6,24 @@
     "series": "TP.DK.USD.A.YTL",
     "frequency": "daily",
     "startDate": "2023-09-04",
-    "endDate": "2026-12-07",
-    "lastUpdatedAt": "2026-12-07T18:03:10.273464Z",
+    "endDate": "2026-12-31",
+    "lastUpdatedAt": "2027-01-01T14:17:56.827415Z",
     "rateField": "usdTry",
     "notes": [
       "Historical USD/TRY rates are fetched from TCMB EVDS using the Python evds package.",
       "Rates are stored as normalized daily values in YYYY-MM-DD format.",
       "Do not manually invent exchange rates. Use the update script or verified source data."
     ],
-    "lastFetchStartedAt": "2026-12-07T18:03:07.832291Z",
-    "lastFetchCompletedAt": "2026-12-07T18:03:10.273464Z",
+    "lastFetchStartedAt": "2027-01-01T14:17:53.678523Z",
+    "lastFetchCompletedAt": "2027-01-01T14:17:56.827415Z",
     "lastFetchStatus": "success",
     "lastFetchRange": {
-      "startDate": "2026-11-27",
-      "endDate": "2026-12-07",
+      "startDate": "2026-11-30",
+      "endDate": "2027-01-01",
       "mode": "incremental"
     },
-    "lastAvailableRateDate": "2026-12-07",
-    "lastAvailableRate": 50.8084
+    "lastAvailableRateDate": "2026-12-31",
+    "lastAvailableRate": 51.608
   },
   "rates": [
     {
@@ -4937,6 +4937,114 @@
     {
       "date": "2026-12-07",
       "usdTry": 50.8084,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-08",
+      "usdTry": 50.9287,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-09",
+      "usdTry": 50.955,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-10",
+      "usdTry": 50.9776,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-11",
+      "usdTry": 51.0035,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-14",
+      "usdTry": 51.0188,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-15",
+      "usdTry": 51.1383,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-16",
+      "usdTry": 51.1632,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-17",
+      "usdTry": 51.1883,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-18",
+      "usdTry": 51.2131,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-21",
+      "usdTry": 51.2318,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-22",
+      "usdTry": 51.3481,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-23",
+      "usdTry": 51.3744,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-24",
+      "usdTry": 51.3992,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-25",
+      "usdTry": 51.4146,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-28",
+      "usdTry": 51.4565,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-29",
+      "usdTry": 51.5575,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-30",
+      "usdTry": 51.5831,
+      "source": "TCMB",
+      "series": "TP.DK.USD.A.YTL"
+    },
+    {
+      "date": "2026-12-31",
+      "usdTry": 51.608,
       "source": "TCMB",
       "series": "TP.DK.USD.A.YTL"
     }
